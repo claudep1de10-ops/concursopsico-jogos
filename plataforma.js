@@ -12,8 +12,7 @@ tab.subs=[['inicio','Início'],['jogos','Jogos'],['trilha','Trilha'],['placar','
 const CATS=[['Cartas e raciocínio',['jandira','mem','tri','ord','qua']],['Palavras',['for','cac','qso']],
   ['Perguntas',['ter','duelo','des']],['Ação',['nav','chu','cor']],['Desafios',['bos','tb','imp','sus']]];
 const TOTAL=CATS.reduce((n,c)=>n+c[1].length,0);
-const CARTAS='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="6" width="10" height="14" rx="2" transform="rotate(-12 8 13)" opacity=".55"/><rect x="10" y="4" width="10.5" height="15" rx="2" transform="rotate(10 15 11.5)"/></svg>';
-const icone=t=>t==='jandira'?'<span class="gi ar-jan" aria-hidden="true">'+CARTAS+'</span>':Jg.gi(t);
+const icone=t=>'<img class="gi ar-ic" src="ic-'+t+'.webp" alt="" width="62" height="62">';
 const nome=t=>t==='jandira'?'Jandira':Jg.NOME[t];
 const tile=t=>{ const dentro=icone(t)+'<small>'+E(nome(t))+'</small>';
   return t==='jandira'?'<a class="ar-tl" href="Jandira.html">'+dentro+'</a>':'<button type="button" class="ar-tl" data-ar="jogo:'+t+'">'+dentro+'</button>'; };
@@ -86,7 +85,7 @@ html body #nav .sec,html body #nav .mais,html body #nav .mais-pop,html body #nav
 .ar-tl{display:flex;flex-direction:column;align-items:center;gap:8px;padding:0;border:0;background:none;color:var(--txt);font:inherit;text-align:center;text-decoration:none}.ar-tl small{font-size:12px;line-height:1.25}
 .ar-tl .gi,.ar-row .gi,.ar-cab .gi{display:grid;place-items:center;width:62px;height:62px;border-radius:19px;flex:none;box-shadow:0 0 20px -2px color-mix(in srgb,var(--c1) 50%,transparent)}
 .ar-row .gi{width:52px;height:52px;border-radius:16px}.ar-tl .gi svg,.ar-row .gi svg,.ar-cab .gi svg{width:58%;height:58%}
-.ar-jan{--c1:#8F7BFF;--c2:#4A35D0;background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff}
+.ar-tl img.gi,.ar-row img.gi,.ar-cab img.gi{object-fit:cover;box-shadow:none}
 .ar-seg{display:flex;gap:4px;padding:4px;margin:0 0 6px;border-radius:99px;background:var(--seg-bg)}.ar-seg button{flex:1;min-height:42px;border:0;border-radius:99px;background:none;color:var(--txt2);font:700 14px inherit}.ar-seg button[aria-pressed=true]{background:var(--seg-on);color:#D4F25A}
 .ar-volta{border-color:var(--line);background:var(--card)}.ar-cab{display:flex;align-items:center;gap:14px;margin:16px 0}.ar-cab h2,.ar-cab p{margin:0}.ar-cab p{color:var(--txt2)}
 .ar-pe{text-align:center;margin:24px 0 0;font-size:13px;color:var(--txt2)}.ar-pe a{color:#D4F25A;font-weight:700}`;
