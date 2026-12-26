@@ -1,0 +1,27 @@
+{
+ "name": "Jogos — Psicólogo Jandira",
+ "short_name": "Jogos",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#FDFDF9",
+ "theme_color": "#FDFDF9",
+ "icons": [
+  {
+   "src": "../concursopsico/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "../concursopsico/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "../concursopsico/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

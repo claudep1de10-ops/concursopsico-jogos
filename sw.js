@@ -1,0 +1,7 @@
+/* Service worker dos Jogos: usa a rede primeiro e, sem internet, a última cópia guardada. */
+const VERSAO='jogos-v2', FIXOS=['index.html', 'jogos-base.js', 'jogos.js', 'Jandira.html', 'manifest.webmanifest', '../concursopsico/estilo.css', '../concursopsico/dados.js', '../concursopsico/app.js', '../concursopsico/leis.js', '../concursopsico/perfil.js', '../concursopsico/motion.js', '../concursopsico/mesclar.js', '../concursopsico/banco-questoes.js', '../concursopsico/conteudo-extra.js', '../concursopsico/icon-192.png', '../concursopsico/icon-512.png', '../concursopsico/icon-maskable-512.png'];
+self.addEventListener('install',e=>{ e.waitUntil(caches.open(VERSAO).then(c=>Promise.allSettled(FIXOS.map(u=>c.add(new Request(u,{cache:'reload'}))))).then(()=>self.skipWaiting())); });
+self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('jogos-v')&&k!==VERSAO).map(k=>caches.delete(k)))).then(()=>self.clients.claim())); });
+self.addEventListener('fetch',e=>{ const r=e.request; if(r.method!=='GET'||new URL(r.url).origin!==location.origin) return;
+  e.respondWith(fetch(r,{cache:'no-cache'}).then(res=>{ if(res.ok){ const c=res.clone(); caches.open(VERSAO).then(x=>x.put(r,c)); } return res; })
+    .catch(()=>caches.match(r,{ignoreSearch:true,cacheName:VERSAO}).then(m=>m||(r.mode==='navigate'?caches.match('index.html',{cacheName:VERSAO}):Response.error())))); });
