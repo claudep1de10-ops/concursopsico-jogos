@@ -186,7 +186,9 @@ const REGRAS={
   tb:[['Julgue o caso','Leia a situação e escolha a resposta.']],
   imp:[['Ache o impostor','Toque no item que não pertence ao grupo.']],
   sus:[['Construa','Cada acerto ajuda a erguer a cidade.']]};
+const ESTRELAS={"mem": ["até 1 erro", "2 ou 3 erros", "4 ou mais"], "tri": ["com vida e 85%", "60% ou mais", "menos de 60%"], "nav": ["com vida e 85%", "60% ou mais", "menos de 60%"], "chu": ["com vida e 85%", "60% ou mais", "menos de 60%"], "cor": ["com vida e 85%", "60% ou mais", "menos de 60%"], "ord": ["nenhum erro", "1 ou 2 erros", "3 ou mais"], "qua": ["nenhum erro", "até 3 erros", "4 ou mais"], "cac": ["nenhum erro", "até 3 erros", "4 ou mais"], "for": ["tudo certo, até 5 erros", "60% ou mais", "menos de 60%"], "bos": ["vencer com 4+ vidas", "vencer com 2 ou 3", "os outros casos"], "ter": ["85% ou mais", "60% ou mais", "menos de 60%"], "des": ["85% ou mais", "60% ou mais", "menos de 60%"], "qso": ["85% ou mais", "60% ou mais", "menos de 60%"], "tb": ["85% ou mais", "60% ou mais", "menos de 60%"], "imp": ["85% ou mais", "60% ou mais", "menos de 60%"], "sus": ["85% ou mais", "60% ou mais", "menos de 60%"]};
 function telaIni(t,s){
+  const e=ESTRELAS[t];
   const mem=t==='mem';
   const j=Jg.est(), nv=Jg.nivel(), pares=mem?Math.min(6,s.pares.length):0, tenho=(j.est||{})[s.id]||0;
   /* a partir da 3ª partida do mesmo tema no dia, o XP vale metade (mesma regra do Jg.grava) */
@@ -206,7 +208,7 @@ function telaIni(t,s){
       (mem?passo('Forme os pares','Vire um termo e uma definição que combinem.')+
       passo('Use a memória','Só conta erro quando a carta certa já tinha aparecido.')+
       passo('No seu ritmo','Você pode pausar a partida: o tempo para junto.'):(REGRAS[t]||[]).map(x=>passo(x[0],E(x[1]))).join(''))+'</ul></section>'+
-    (mem?'<section class="mm-box mm-goal"><h4>Estrelas</h4><ul>'+faixa(3,'até 1 erro')+faixa(2,'2 ou 3 erros')+faixa(1,'4 ou mais')+'</ul></section>':'')+
+    (e?'<section class="mm-box mm-goal"><h4>Estrelas</h4><ul>'+faixa(3,e[0])+faixa(2,e[1])+faixa(1,e[2])+'</ul></section>':'')+
     '<div class="mm-cta"><button type="button" class="jg-btn g" data-jg="x">Voltar</button>'+
       '<button type="button" class="jg-btn" data-foco data-jg="go:'+t+':'+s.id+'">'+Jg.svg('play')+'Começar</button></div></div>');
   const p=document.getElementById('jg-pb'); if(p) p.hidden=true; }
