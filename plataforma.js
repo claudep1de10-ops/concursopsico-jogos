@@ -258,7 +258,6 @@ M #jg-b{flex:1 1 auto;min-height:0;width:100%;max-width:none;margin:0;box-sizing
 
 /* ---------- tela inicial ---------- */
 M .mm-start{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);max-width:560px;margin:0 auto;text-align:left}
-M .mm-start:not(:has(.mm-goal)) .mm-how{grid-column:1/-1}
 M .mm-start h3,M .mm-start h4,M .mm-start p,M .mm-start ul,M .mm-start dl,M .mm-start dd{margin:0;padding:0}
 M .mm-start ul{list-style:none}
 M .mm-box,M .mm-hero{box-sizing:border-box;border-radius:var(--r3);border:1px solid #2E2663;background:#1A143C;box-shadow:var(--sh);padding:16px}
@@ -300,7 +299,8 @@ M .mm-cta{position:sticky;bottom:calc(-14px - env(safe-area-inset-bottom,0px));z
 html body #jogo.ar-mem .mm-start{max-width:980px;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"hero how" "xp goal" "cta cta";align-content:center;min-height:100%;gap:16px}
 html body #jogo.ar-mem .mm-hero{grid-area:hero;padding:24px}html body #jogo.ar-mem .mm-xp{grid-area:xp;padding:20px}
 html body #jogo.ar-mem .mm-how{grid-area:how;padding:20px}html body #jogo.ar-mem .mm-goal{grid-area:goal;padding:20px}
-html body #jogo.ar-mem .mm-cta{grid-area:cta;grid-template-columns:160px 280px;justify-content:center}}
+html body #jogo.ar-mem .mm-cta{grid-area:cta;grid-template-columns:160px 280px;justify-content:center}
+html body #jogo.ar-mem .mm-start:not(:has(.mm-goal)){grid-template-areas:"hero how" "xp how" "cta cta"}}
 
 /* botões */
 M #jg-b .jg-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;margin:0;padding:0 22px;border-radius:99px;font:800 15px/1.2 inherit;font-family:inherit;box-shadow:none;cursor:pointer}
