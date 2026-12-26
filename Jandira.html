@@ -275,6 +275,9 @@ body{font-size:16px}
 #mao.mini .k{padding:19px 0 2px}
 .k em{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ctext x='10' y='16' font-size='18' font-weight='700' text-anchor='middle' font-family='serif' fill='%2343309e'%3E%CE%A8%3C/text%3E%3C/svg%3E") center/12px 12px no-repeat;height:12px;gap:18px}
 .sb{width:.9em;height:.9em;fill:currentColor;vertical-align:-.06em}
+#mao .k.fora{box-shadow:0 0 0 3px #ff6fae}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.k u{line-height:1.15}
 </style></head><body>
 <div id="inicio"><div class="ini">
 <header class="ini-marca"><img class="ic-jg" src="ic-jandira.webp" alt="" width="96" height="96">
@@ -303,7 +306,7 @@ body{font-size:16px}
 </section>
 </main>
 <div class="ajudas">
-<details><summary>Como jogar</summary><p>Cada jogador recebe 9 cartas (você contra 1 ou 3 adversários do computador). Compre uma (do monte ou do descarte) e descarte uma. Um jogo são 3 cartas: da mesma teoria ou da mesma categoria (por exemplo, três autores). Só é permitido um jogo por categoria: os outros precisam ser da mesma teoria. Toque no monte ou no descarte para comprar. Arraste as cartas para organizar. Para descartar, arraste uma carta até o monte ou o descarte, ou toque nela e depois no descarte. Forme 3 jogos e toque em Bater. Cada carta entra em um só jogo. Quando o monte acaba, o descarte é reembaralhado. Você tem 3 dicas por partida.</p></details>
+<details><summary>Como jogar</summary><p>Cada jogador recebe 9 cartas (você contra 1 ou 3 adversários do computador). Compre uma (do monte ou do descarte) e descarte uma. Um jogo são 3 cartas: da mesma teoria ou da mesma categoria (por exemplo, três autores). Só é permitido um jogo por categoria: os outros precisam ser da mesma teoria. Toque no monte ou no descarte para comprar. Arraste as cartas para organizar. Para descartar, arraste uma carta até o monte ou o descarte, ou toque nela e depois no descarte. Forme 3 jogos e toque em Bater. Se a mão ainda não fechar, o jogo marca as cartas que ficaram de fora e a partida continua. Cada carta entra em um só jogo. Quando o monte acaba, o descarte é reembaralhado. Você tem 3 dicas por partida.</p></details>
 <details><summary>Gabarito das 26 famílias</summary><ol id="gab"></ol></details>
 </div>
 <div id="fim" hidden></div>
@@ -359,7 +362,11 @@ if(typeof document!='undefined'){
 const $=i=>document.getElementById(i),txt=c=>D[c.f][c.t];
 const FORMA={'●':'<circle cx="6" cy="6" r="5.2"/>','▲':'<path d="M6 .8 11.8 11H.2z"/>','■':'<rect x="1.3" y="1.3" width="9.4" height="9.4"/>','✦':'<path d="M6 0Q7.7 4.3 12 6Q7.7 7.7 6 12Q4.3 7.7 0 6Q4.3 4.3 6 0z"/>'};
 const sb=x=>x.replace(/[●▲■✦]/g,g=>'<svg class="sb" viewBox="0 0 12 12" aria-hidden="true">'+FORMA[g]+'</svg>');
-const carta=(c,i)=>`<button class="k${S.sel===i?' s':''}" data-i="${i}" style="--n:${T[c.t][1]};--o:${(i%5)*25}%"><i>${sim(c)}${sb(T[c.t][0])}</i><span><u>${txt(c)}</u></span><em>${T[c.t][0]}</em></button>`;
+/* Bater com a mão incompleta: acha o maior número de jogos prontos e marca o que ficou de fora */
+const fora=new Set();
+function melhor(h,cat){if(h.length<3)return[];const[a,...r]=h;let m=melhor(r,cat);for(let i=0;i<r.length;i++)for(let j=i+1;j<r.length;j++){const g=[a,r[i],r[j]];if(!jogo(g)||(!fam(g)&&!cat))continue;const q=[g,...melhor(r.filter((_,k)=>k!==i&&k!==j),fam(g)?cat:0)];if(q.length>m.length)m=q}return m}
+const melhorLivre=h=>{let n=0;const t=(x,q)=>{if(q>n)n=q;if(x.length<3)return;const[a,...r]=x;t(r,q);for(let i=0;i<r.length;i++)for(let j=i+1;j<r.length;j++)if(jogo([a,r[i],r[j]]))t(r.filter((_,k)=>k!==i&&k!==j),q+1)};t(h,0);return n};
+const carta=(c,i)=>`<button class="k${S.sel===i?' s':''}${fora.has(c)?' fora':''}" data-i="${i}" style="--n:${T[c.t][1]};--o:${(i%5)*25}%"><i>${sim(c)}${sb(T[c.t][0])}</i><span><u>${txt(c)}</u></span><em>${T[c.t][0]}</em></button>`;
 const costas=()=>Object.assign(document.createElement('div'),{className:'costas'});
 const face=h=>{const d=document.createElement('div');d.innerHTML=h;return d.firstChild};
 function voa(a,b,el,some){const A=a.getBoundingClientRect?a.getBoundingClientRect():a,B=b.getBoundingClientRect();
@@ -375,13 +382,19 @@ for(const r of [1,2,3]){const c=Math.ceil(10/r),g=tablet?8:6,h=(H-22-(r-1)*g)/r,
 if(!deitado&&innerWidth<700){const w=Math.floor((W-18)/4);best={w,c:4,h:Math.round(w*1.7)}}
 m.style.setProperty('--w',best.w+'px');m.style.setProperty('--h',best.h+'px');m.style.setProperty('--cols',best.c);m.classList.toggle('mini',best.w<96);
 document.documentElement.style.setProperty('--fc',Math.round(Math.max(12,Math.min(19,best.w/7))))}
-addEventListener('resize',()=>{encaixa();ajusta()});
+addEventListener('resize',()=>{UNICO.clear();encaixa();ajusta()});
 function ajusta(){encaixa();document.querySelectorAll('.k i').forEach(e=>{let f=faixa(10,e.closest('.k').offsetWidth*.11,13);e.style.fontSize=f+'px';while(f>6&&e.scrollWidth>e.clientWidth)e.style.fontSize=(f-=.5)+'px'});const min={};document.querySelectorAll('.k i').forEach(e=>{const w=e.clientWidth,f=parseFloat(getComputedStyle(e).fontSize);min[w]=Math.min(min[w]||f,f)});document.querySelectorAll('.k i').forEach(e=>e.style.fontSize=min[e.clientWidth]+'px');ajustaTextos(document.querySelectorAll('.k u'))}
 /* mesmo padrão do jogo da Memória: termo 13–21px, texto longo (mais de 46 caracteres) 12–17px, categoria 10–13px */
 const faixa=(min,v,max)=>Math.round(Math.max(min,Math.min(max,v))*2)/2,sobraTexto=u=>u.offsetHeight>u.parentNode.clientHeight-4||u.scrollWidth>u.clientWidth;
-function ajustaTextos(l){l.forEach(u=>{const w=u.closest('.k').offsetWidth||100;if(!u.parentNode.clientWidth)return;const longo=u.textContent.length>46;let f=longo?faixa(12,w*.105,17):faixa(13,w*.125,21);
-u.style.fontWeight=longo?600:700;u.style.overflowWrap='';u.style.fontSize=f+'px';if(sobraTexto(u)){u.style.overflowWrap='anywhere';while(f>9&&sobraTexto(u))u.style.fontSize=(f-=.5)+'px'}})}
-document.fonts&&document.fonts.ready.then(()=>{ajusta()});document.fonts&&document.fonts.addEventListener('loadingdone',()=>{ajusta()});
+const UNICO=new Map();
+/* um só tamanho para todas as cartas da mesma medida: o maior em que o texto mais longo do baralho ainda cabe */
+function tamanho(u){const b=u.parentNode,k=b.clientWidth+'x'+b.clientHeight;if(UNICO.has(k))return UNICO.get(k);
+const antes=u.textContent,todos=D.flat();u.style.overflowWrap='';u.style.fontWeight=700;let f=faixa(13,u.closest('.k').offsetWidth*.125,17);
+for(;f>9;f-=.5){u.style.fontSize=f+'px';if(todos.every(t=>{u.textContent=t;return!sobraTexto(u)}))break}
+u.textContent=antes;UNICO.set(k,f);return f}
+function ajustaTextos(l){l.forEach(u=>{if(!u.parentNode.clientWidth)return;let f=tamanho(u);u.style.fontWeight=700;u.style.overflowWrap='';u.style.fontSize=f+'px';
+if(sobraTexto(u)){u.style.overflowWrap='anywhere';while(f>9&&sobraTexto(u))u.style.fontSize=(f-=.5)+'px'}})}
+document.fonts&&document.fonts.ready.then(()=>{UNICO.clear();ajusta()});document.fonts&&document.fonts.addEventListener('loadingdone',()=>{UNICO.clear();ajusta()});
 let P=null;
 let R={};try{R=JSON.parse(localStorage.getItem('jandira-ranking'))||{}}catch(e){}
 const tabela=()=>{const l=Object.entries(R).sort((a,b)=>b[1]-a[1]);return`<div class="rk"><b>Ranking de vitórias</b>${l.length?'<ol>'+l.map(([n,v])=>`<li><span>${n}</span><span>${v}</span></li>`).join('')+'</ol>':'<p>Nenhuma partida terminada ainda.</p>'}</div>`};
@@ -396,7 +409,7 @@ $('lixo').style.setProperty('--n',t?T[t.t][1]:'#555');$('lixo').innerHTML=t?`<i>
 $('sob').innerHTML=S.x.slice(-7,-1).map(c=>`<i style="--c:${T[c.t][1]};rotate:${(c.f*7+c.t*5)%19-9}deg"></i>`).join('');
 $('msg').classList.toggle('vez',!S.fim&&!S.pensa);
 $('log').hidden=!S.log.length;$('log').innerHTML=S.log.slice(0,1).map(l=>`<div>${sb(l)}</div>`).join('');
-$('bater').disabled=!!S.fim||!bate(S.eu);$('dica').textContent=`Dica (${S.dicas})`;$('dica').disabled=S.sel===null||!!S.fim||(!S.dicas&&!S.vistas.includes(S.eu[S.sel].f));ajusta();if(!S.fim)$('fim').hidden=true;else if(S.fim<3&&!S.viu){S.viu=1;registra(S.fim==1?'Você':nome(S.quem));festa()}}
+$('bater').disabled=!!S.fim||!!S.pensa;$('dica').textContent=`Dica (${S.dicas})`;$('dica').disabled=S.sel===null||!!S.fim||(!S.dicas&&!S.vistas.includes(S.eu[S.sel].f));ajusta();if(!S.fim)$('fim').hidden=true;else if(S.fim<3&&!S.viu){S.viu=1;registra(S.fim==1?'Você':nome(S.quem));festa()}}
 function festa(){const eu=S.fim==1;let h=eu?S.eu:S.pcs[S.quem],de;
 if(!eu){const k=sobra(h);if(k>=0)h=h.filter((_,i)=>i!==k)}
 de=eu?[...$('mao').children].map(c=>c.getBoundingClientRect()):h.map(()=>$('r'+S.quem).getBoundingClientRect());
@@ -408,7 +421,7 @@ el.animate([{transform:`translate(${A.left+A.width/2-B.left-B.width/2}px,${A.top
 });
 if(eu){S.eu=ordem;$('mao').innerHTML=S.eu.map(carta).join('');ajusta()}}
 const pega=l=>{const de=$(l?'lixo':'monte').getBoundingClientRect(),el=l?$('lixo').cloneNode(true):costas();
-if(l)anota('Você','pegou do descarte',S.x[S.x.length-1]);comprar(S.eu,l);S.msg='Arraste uma carta até o monte, ou toque nela e no descarte.';S.sel=null;ver();const n=$('mao').lastElementChild;voa(de,n,el,n)};
+if(l)anota('Você','pegou do descarte',S.x[S.x.length-1]);fora.clear();comprar(S.eu,l);S.msg='Arraste uma carta até o monte, ou toque nela e no descarte.';S.sel=null;ver();const n=$('mao').lastElementChild;voa(de,n,el,n)};
 $('monte').onclick=()=>pega(false);$('lixo').onclick=()=>{if(S.eu.length>9){if(S.sel!==null)descarta()}else pega(true)};
 $('mao').onpointerdown=e=>{const b=e.target.closest('.k');if(!b||P)return;P={b,i:+b.dataset.i,x:e.clientX,y:e.clientY};b.setPointerCapture(e.pointerId)};
 $('mao').onpointermove=e=>{if(!P)return;const x=e.clientX-P.x,y=e.clientY-P.y,cs=[...$('mao').children];
@@ -424,14 +437,16 @@ if(e.clientY-ini<-50&&(q?.closest('.mesa')||dentro(C.left+C.width/2,C.top+C.heig
 if(k!=null){S.eu.splice(k,0,S.eu.splice(i,1)[0]);S.sel=null}ver()};
 $('mao').onpointercancel=()=>{P=null;ver()};
 $('mao').onclick=e=>{const b=e.target.closest('.k');if(b&&e.detail===0){S.sel=+b.dataset.i;ver()}};
-const descarta=()=>{const no=$('mao').children[S.sel],de=no.getBoundingClientRect(),el=no.cloneNode(true);el.style.cssText=no.style.cssText;const d=S.eu.splice(S.sel,1)[0];S.x.push(d);anota('Você','descartou',d);S.sel=null;const g=S;g.pensa=1;g.msg='O computador está pensando…';ver();voa(de,$('lixo'),el,$('lixo'));vez(g,0)};
+const descarta=()=>{const no=$('mao').children[S.sel],de=no.getBoundingClientRect(),el=no.cloneNode(true);el.style.cssText=no.style.cssText;fora.clear();const d=S.eu.splice(S.sel,1)[0];S.x.push(d);anota('Você','descartou',d);S.sel=null;const g=S;g.pensa=1;g.msg='O computador está pensando…';ver();voa(de,$('lixo'),el,$('lixo'));vez(g,0)};
 function marca(i){[...$('rival').children].forEach((d,j)=>d.classList.toggle('vez',j===i))}
 function vez(g,i){if(g!==S||g.fim)return;if(i>=g.pcs.length){g.pensa=0;g.msg+=' Sua vez.';marca(-1);ver();return}
 const m=nome(i);g.msg=(i?g.msg+' ':'')+m+' está pensando…';marca(i);ver();
 setTimeout(()=>{if(g!==S||g.fim)return;const velho=$('lixo').cloneNode(true);pcJoga(i);const l=g.msg.includes('pegou'),r=$('r'+i);
 voa($(l?'lixo':'monte'),r,l?velho:costas()).then(()=>g!==S||g.fim?0:voa(r,$('lixo'),face(carta(g.x[g.x.length-1],-1)),$('lixo'))).then(()=>{if(g!==S)return;if(g.fim){g.pensa=0;marca(-1);ver()}else vez(g,i+1)})},g.pcs.length>1?450+Math.random()*300:800+Math.random()*500)}
 function mesa(){const n=S.pcs.length;$('rival').classList.toggle('tres',n>1);$('campo').classList.toggle('quatro',n>1);$('rival').innerHTML=S.pcs.map((_,i)=>`<div class="jog" id="r${i}"><b>${nome(i)}</b><div>${'<s></s>'.repeat(9)}</div></div>`).join('')}
-$('bater').onclick=()=>{const k=sobra(S.eu);if(k>=0){const d=S.eu.splice(k,1)[0];S.x.push(d);anota('Você','descartou',d)}S.sel=null;S.fim=1;ver()};
+$('bater').onclick=()=>{fora.clear();if(!bate(S.eu)){const G=melhor(S.eu,1),usadas=new Set(G.flat());S.eu.forEach(c=>usadas.has(c)||fora.add(c));
+S.msg=`Ainda não fecha: ${G.length} de 3 jogos prontos. As cartas marcadas em rosa não entraram em nenhum jogo.`+(melhorLivre(S.eu)>G.length?' Só vale um jogo por categoria; os outros precisam ser da mesma teoria.':'');S.sel=null;ver();return}
+const k=sobra(S.eu);if(k>=0){const d=S.eu.splice(k,1)[0];S.x.push(d);anota('Você','descartou',d)}S.sel=null;S.fim=1;ver()};
 $('dica').onclick=()=>{const f=S.eu[S.sel].f;if(!S.vistas.includes(f)){if(!S.dicas)return;S.dicas--;S.vistas.push(f)}S.msg='Essa carta é da família de '+D[S.eu[S.sel].f][0]+'.';ver()};
 $('novo').onclick=()=>{const np=+$('j').value;if(np>1&&+$('n').value<16)$('n').value='16';try{localStorage.removeItem('jandira-partida')}catch(e){}nova(+$('n').value,np);mesa();ver();$('inicio').hidden=true;const q=quemComeca(np+1);if(q){S.pensa=1;S.msg=nome(q-1)+' começa.';ver()}conta(3,q)};
 function quemComeca(total){let v=null;try{v=localStorage.getItem('jandira-vez')}catch(e){}ult=ult??(v===null?Math.random()*total|0:+v);ult=(ult+1)%total;try{localStorage.setItem('jandira-vez',ult)}catch(e){}return ult}
