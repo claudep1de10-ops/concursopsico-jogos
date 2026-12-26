@@ -75,12 +75,12 @@ const COMO={
   tri:['Toque na caixa certa antes de o tempo acabar.','Você tem 3 vidas e o ritmo acelera com os acertos.','3 estrelas: terminar com vida e acertar 85% ou mais.'],
   ord:['Toque num item e depois na posição para onde ele vai.','Use "Conferir a ordem" quando terminar.','3 estrelas acertando na primeira conferência.']};
 const age=Jg.act;
-Jg.act=function(a){ const [c,t,id]=a.split(':');
-  const s=c==='abrir'&&COMO[t]&&Jg.achar(t,id); if(!s) return age.apply(this,arguments);
-  Jg.som('tick'); Jg.abre(Jg.NOME[t],s.nome);
-  if(t==='mem') telaMem(s); else Jg.tela('<div class="ar-como">'+icone(t)+'<h3>Como jogar</h3><ul>'+COMO[t].map(x=>'<li>'+E(x)+'</li>').join('')+'</ul><p>'+E(Jg.recTxt(t,s.id))+'</p>'+
-    '<div class="jg-bt"><button type="button" class="jg-btn" data-foco data-jg="ini:'+t+':'+s.id+'">Começar</button><button type="button" class="jg-btn g" data-jg="x">Voltar</button></div></div>');
-  const p=document.getElementById('jg-pb'); if(p) p.hidden=true; };
+Jg.act=function(a){ const [c,t,id]=String(a).split(':');
+  if(c==='go') return age.call(this,'abrir:'+t+':'+id);
+  if(c!=='abrir'||!Jg.NOME[t]) return age.apply(this,arguments);
+  let x; try{ x=Jg.achar(t,id); }catch(e){}
+  const t1=x||{id:id,nome:Jg.NOME[t]};
+  Jg.som('tick'); Jg.abre(Jg.NOME[t],t1.nome); telaIni(t,t1); };
 
 const css=document.createElement('style'); css.textContent=`
 html[data-tema=noite]{--bg:#0F0B24;--card:#1C1640;--line:#2E2663;--txt:#F4F2FF;--txt2:#A9A2D6;--txt2d:#C3BDEB;--pri:#8B78F5;--pri-soft:#2A2158;--seg-bg:#1C1640;--seg-on:#34286E}
@@ -169,32 +169,50 @@ document.head.appendChild(cssP);
 /* ===== MEMÓRIA: tela inicial e partida (só apresentação; regras, XP e recordes seguem no jogos-base.js) ===== */
 const mmEstrelas=n=>'<span class="mm-st" aria-hidden="true">'+[1,2,3].map(i=>'<i class="'+(i<=n?'on':'')+'">'+Jg.svg('star')+'</i>').join('')+'</span>';
 
-function telaMem(s){
-  const j=Jg.est(), nv=Jg.nivel(), pares=Math.min(6,s.pares.length), tenho=(j.est||{})[s.id]||0;
+const REGRAS={
+  tri:[['Escolha a caixa','Toque na caixa certa antes de o tempo acabar.'],['Três vidas','O ritmo acelera com os acertos.'],['Três estrelas','Termine com vida e acerte 85% ou mais.']],
+  ord:[['Monte a sequência','Toque num item e depois na posição dele.'],['Confira','Use "Conferir a ordem" quando terminar.'],['Três estrelas','Acerte na primeira conferência.']],
+  qua:[['Complete o quadro','Toque num trecho e depois na lacuna onde ele vai.']],
+  for:[['Descubra o termo','Leia a dica e escolha as letras.'],['Atenção aos erros','São no máximo 6.']],
+  cac:[['Ache no quadro','Leia a dica e procure o termo.'],['Marque','Toque na primeira letra e depois na última.']],
+  qso:[['Quem é?','Acerte o autor, a norma ou a abordagem.'],['Quanto antes, melhor','Menos pistas valem mais XP.']],
+  ter:[['Escolha','Entre a resposta certa e uma errada.']],
+  duelo:[['Desafie seu recorde','O fantasma repete o ritmo da sua última partida.']],
+  des:[['Decida','Deslize o cartão ou use os botões.']],
+  nav:[['Mova a nave','Toque na arena e ela vai para aquela coluna.'],['Atire','CERTO no que está bom, ERRADO no que está ruim.']],
+  chu:[['Separe os termos','Arraste cada um para a caixa certa antes de tocar o chão.']],
+  cor:[['Corra pelas leis','Pegue as frases verdadeiras e desvie das falsas.']],
+  bos:[['Ataque','Escolha a alternativa certa.'],['Cuidado','Erro dá contra-ataque.']],
+  tb:[['Julgue o caso','Leia a situação e escolha a resposta.']],
+  imp:[['Ache o impostor','Toque no item que não pertence ao grupo.']],
+  sus:[['Construa','Cada acerto ajuda a erguer a cidade.']]};
+function telaIni(t,s){
+  const mem=t==='mem';
+  const j=Jg.est(), nv=Jg.nivel(), pares=mem?Math.min(6,s.pares.length):0, tenho=(j.est||{})[s.id]||0;
   /* a partir da 3ª partida do mesmo tema no dia, o XP vale metade (mesma regra do Jg.grava) */
   const hoje=D.iso(D.today()), metade=!!(j.rep&&j.rep.d===hoje&&(j.rep.n[s.id]||0)>=2);
   const passo=(t,x)=>'<li><b>'+t+'</b><p>'+x+'</p></li>';
   const faixa=(n,x)=>'<li>'+mmEstrelas(n)+'<span class="mm-sr">'+n+(n===1?' estrela: ':' estrelas: ')+'</span><small>'+x+'</small></li>';
   Jg.tela('<div class="mm-start">'+
-    '<section class="mm-hero">'+icone('mem')+
-      '<div><span class="mm-eye">'+pares+' pares · '+(pares*2)+' cartas</span><h3>'+E(s.nome)+'</h3>'+(s.desc?'<p>'+E(s.desc)+'</p>':'')+'</div></section>'+
+    '<section class="mm-hero">'+icone(t)+
+      '<div><span class="mm-eye">'+(mem?pares+' pares · '+(pares*2)+' cartas':E(Jg.NOME[t]))+'</span><h3>'+E(s.nome)+'</h3>'+(s.desc?'<p>'+E(s.desc)+'</p>':'')+'</div></section>'+
     '<section class="mm-box mm-xp" aria-label="Seu progresso">'+
       '<div class="mm-lv"><span class="mm-lvn"><small>Nível</small><b>'+nv.n+'</b></span>'+
         '<div><div class="mm-lvt"><b>'+j.xp+' XP</b><span>faltam '+(200-nv.r)+' para o nível '+(nv.n+1)+'</span></div>'+
         '<div class="mm-bar" role="img" aria-label="'+nv.r+' de 200 XP neste nível"><i style="width:'+(nv.r/2)+'%"></i></div></div></div>'+
-      '<dl class="mm-dl"><div><dt>Vale nesta partida</dt><dd>até '+(metade?30:60)+' XP'+(metade?'<small>metade: tema já repetido hoje</small>':'')+'</dd></div>'+
-        '<div><dt>Seu recorde</dt><dd>'+E(Jg.recTxt('mem',s.id).replace('Melhor: ',''))+(tenho?mmEstrelas(tenho)+'<span class="mm-sr">'+tenho+' de 3 estrelas</span>':'')+'</dd></div></dl></section>'+
+      '<dl class="mm-dl"'+(mem?'':' style="grid-template-columns:1fr"')+'>'+(mem?'<div><dt>Vale nesta partida</dt><dd>até '+(metade?30:60)+' XP'+(metade?'<small>metade: tema já repetido hoje</small>':'')+'</dd></div>':'')+
+        '<div><dt>Seu recorde</dt><dd>'+E(String(Jg.recTxt(t,s.id)||'Ainda sem partidas').replace('Melhor: ',''))+(tenho?mmEstrelas(tenho)+'<span class="mm-sr">'+tenho+' de 3 estrelas</span>':'')+'</dd></div></dl></section>'+
     '<section class="mm-box mm-how"><h4>Como jogar</h4><ul class="mm-pp">'+
-      passo('Forme os pares','Vire um termo e uma definição que combinem.')+
+      (mem?passo('Forme os pares','Vire um termo e uma definição que combinem.')+
       passo('Use a memória','Só conta erro quando a carta certa já tinha aparecido.')+
-      passo('No seu ritmo','Você pode pausar a partida: o tempo para junto.')+'</ul></section>'+
-    '<section class="mm-box mm-goal"><h4>Estrelas</h4><ul>'+faixa(3,'até 1 erro')+faixa(2,'2 ou 3 erros')+faixa(1,'4 ou mais')+'</ul></section>'+
+      passo('No seu ritmo','Você pode pausar a partida: o tempo para junto.'):(REGRAS[t]||[]).map(x=>passo(x[0],E(x[1]))).join(''))+'</ul></section>'+
+    (mem?'<section class="mm-box mm-goal"><h4>Estrelas</h4><ul>'+faixa(3,'até 1 erro')+faixa(2,'2 ou 3 erros')+faixa(1,'4 ou mais')+'</ul></section>':'')+
     '<div class="mm-cta"><button type="button" class="jg-btn g" data-jg="x">Voltar</button>'+
-      '<button type="button" class="jg-btn" data-foco data-jg="ini:mem:'+s.id+'">'+Jg.svg('play')+'Começar</button></div></div>');
+      '<button type="button" class="jg-btn" data-foco data-jg="go:'+t+':'+s.id+'">'+Jg.svg('play')+'Começar</button></div></div>');
   const p=document.getElementById('jg-pb'); if(p) p.hidden=true; }
 
-/* marca a janela do jogo, para o estilo novo valer só na Memória */
-const abre0=Jg.abre; Jg.abre=function(titulo){ const r=abre0.apply(this,arguments); const o=document.getElementById('jogo'); if(o&&titulo===Jg.NOME.mem) o.classList.add('ar-mem'); return r; };
+/* mesmo cabeçalho, botões e tela inicial em todos os jogos */
+const abre0=Jg.abre; Jg.abre=function(titulo){ const r=abre0.apply(this,arguments); const o=document.getElementById('jogo'); if(o) o.classList.add('ar-mem'); return r; };
 const mmPares=()=>{ const g=Jg.g, pp=document.getElementById('jg-pp'); if(g&&pp) pp.dataset.n=g.feitas+'/'+g.pares.length; };
 const memIni0=Jg.memIni; Jg.memIni=function(){ const r=memIni0.apply(this,arguments);
   const o=document.getElementById('jogo'), b=document.getElementById('jg-b'), st=document.getElementById('jx-st');
@@ -240,6 +258,7 @@ M #jg-b{flex:1 1 auto;min-height:0;width:100%;max-width:none;margin:0;box-sizing
 
 /* ---------- tela inicial ---------- */
 M .mm-start{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);max-width:560px;margin:0 auto;text-align:left}
+M .mm-start:not(:has(.mm-goal)) .mm-how{grid-column:1/-1}
 M .mm-start h3,M .mm-start h4,M .mm-start p,M .mm-start ul,M .mm-start dl,M .mm-start dd{margin:0;padding:0}
 M .mm-start ul{list-style:none}
 M .mm-box,M .mm-hero{box-sizing:border-box;border-radius:var(--r3);border:1px solid #2E2663;background:#1A143C;box-shadow:var(--sh);padding:16px}
