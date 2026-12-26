@@ -1,0 +1,97 @@
+/* Plataforma dos Jogos (visual arcade): página inicial, catálogo e barra própria.
+   Só muda a apresentação: regras dos jogos, progresso e nuvem continuam os mesmos. */
+(function(){
+'use strict';
+const E=UI.esc;
+/* ícones em imagem (ic-<jogo>.webp) em todos os lugares onde o jogo aparece */
+const FOTOS='mem tri ord ter qua for cac duelo des qso bos tb imp sus nav chu cor'.split(' ');
+const foto=(t,cl)=>'<span class="gi ar-img'+(cl?' '+cl:'')+'" aria-hidden="true"><img src="ic-'+t+'.webp" alt="" decoding="async"></span>';
+const giAntes=Jg.gi; Jg.gi=function(t,cl){ return FOTOS.includes(t)?foto(t,cl):giAntes.apply(this,arguments); };
+/* sempre escuro aqui, sem gravar em estudo:tema (que também vale para os Estudos) */
+Tema.get=()=>'noite'; Tema.alterna=()=>{}; Tema.aplica();
+
+const tab=Data.tabs.find(t=>t.id==='jogos');
+tab.subs=[['inicio','Início'],['jogos','Jogos'],['trilha','Trilha'],['placar','Conquistas']];
+
+const CATS=[['Cartas e raciocínio',['jandira','mem','tri','ord','qua']],['Palavras',['for','cac','qso']],
+  ['Perguntas',['ter','duelo','des']],['Ação',['nav','chu','cor']],['Desafios',['bos','tb','imp','sus']]];
+const TOTAL=CATS.reduce((n,c)=>n+c[1].length,0);
+const icone=t=>t==='jandira'?foto(t):Jg.gi(t);
+const nome=t=>t==='jandira'?'Jandira':Jg.NOME[t];
+const tile=t=>{ const dentro=icone(t)+'<small>'+E(nome(t))+'</small>';
+  return t==='jandira'?'<a class="ar-tl" href="Jandira.html">'+dentro+'</a>':'<button type="button" class="ar-tl" data-ar="jogo:'+t+'">'+dentro+'</button>'; };
+const titulo=(t,x)=>'<h3 class="ar-h">'+t+(x?'<span>'+x+'</span>':'')+'</h3>';
+const linha=(t,id,rot,sub)=>'<button type="button" class="ar-row" data-jg="abrir:'+t+':'+id+'">'+icone(t)+'<span><b>'+E(rot)+'</b><small>'+E(sub)+'</small></span><i class="ar-play">'+Jg.svg('play')+'</i></button>';
+
+/* tela de assuntos (a antiga aba Jogar), sem o destaque e os desafios, que agora ficam no Início */
+const antiga=Screens.jogos.inicio;
+function porAssunto(){ S.sel.jde=''; const d=document.createElement('div'); d.innerHTML=antiga.apply(Screens.jogos,[]).body;
+  d.querySelectorAll('.jx-hoje,.jd-g').forEach(x=>x.remove()); return d.innerHTML; }
+
+Screens.jogos.inicio=function(){
+  const j=Jg.est(), nv=Jg.nivel(), d=Jg.dia(), u=j.ult&&Jg.achar(j.ult.t,j.ult.id);
+  let h='<p class="ar-nv">Nível '+nv.n+' · '+j.xp+' XP</p>';
+  if(d) h+='<section class="ar-hero"><span>Jogo do dia</span><h2>'+E(d.s.nome)+'</h2><p>'+E(nome(d.t))+'</p><div><button type="button" class="ar-go" data-jg="abrir:'+d.t+':'+d.s.id+'">'+Jg.svg('play')+'Jogar</button><button type="button" class="ar-tr" data-ht="1">Trocar</button></div></section>';
+  if(u) h+=titulo('Continuar jogando')+linha(j.ult.t,j.ult.id,u.nome,nome(j.ult.t));
+  h+=titulo('Em destaque')+'<a class="ar-row ar-dest" href="Jandira.html">'+icone('jandira')+'<span><b>Jandira</b><small>Jogo de cartas estilo pife sobre teorias da psicologia.</small></span></a>';
+  h+=titulo('Desafios')+'<div class="ar-gr">'+CATS[4][1].map(tile).join('')+'</div>';
+  h+='<p class="ar-pe"><a href="../concursopsico/">Abrir o site de Estudos</a></p>';
+  return {body:h};
+};
+
+Screens.jogos.jogos=function(){
+  const t=S.sel.arj, modo=S.sel.arm||'jogo';
+  if(t){ const L=Jg.lista(t)||[], fav=Jg.est().fav;
+    return {body:'<button type="button" class="ar-tr ar-volta" data-ar="jogo:">← Todos os jogos</button><div class="ar-cab">'+icone(t)+'<div><h2>'+E(nome(t))+'</h2><p>Escolha um tema</p></div></div>'+
+      (L.length?'<ul class="jg-l">'+L.map(s=>Jg.jrow(t,s,fav)).join('')+'</ul>':'<p class="sub">Ainda não há temas disponíveis para este jogo.'+(t==='qua'?' O Quebra-cabeça usa os seus quadros, preenchidos no site de Estudos.':'')+'</p>')}; }
+  const seg='<div class="ar-seg">'+[['jogo','Por jogo'],['assunto','Por assunto']].map(o=>'<button type="button" data-ar="modo:'+o[0]+'" aria-pressed="'+(modo===o[0])+'">'+o[1]+'</button>').join('')+'</div>';
+  return {body:seg+(modo==='assunto'?porAssunto():CATS.map(c=>titulo(c[0],c[1].length+' jogos')+'<div class="ar-gr">'+c[1].map(tile).join('')+'</div>').join('')+'<p class="ar-pe">'+TOTAL+' jogos</p>')};
+};
+
+const placar=Screens.jogos.placar;
+Screens.jogos.placar=function(){ const r=placar.apply(this,arguments);
+  r.body+='<button type="button" class="ar-row" data-ar="conta:">'+Jg.gi('qso')+'<span><b>Minha conta</b><small>Entrar, sincronizar e backup</small></span></button>'; return r; };
+
+const BARRA={inicio:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',jogos:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
+  trilha:'<path d="M6 3a3 3 0 0 1 1 5.800V12h10a1 1 0 0 1 1 1v2.200a3 3 0 1 1-2 0V14H7v1.200a3 3 0 1 1-2 0V8.800A3 3 0 0 1 6 3z"/>',placar:'<path d="M7 3h10v2h4v3a4 4 0 0 1-4.300 4A5 5 0 0 1 13 14.900V18h4v3H7v-3h4v-3.100A5 5 0 0 1 7.300 12 4 4 0 0 1 3 8V5h4z"/>'};
+const barra=document.createElement('nav'); barra.id='ar-bar'; barra.setAttribute('aria-label','Abas principais');
+barra.innerHTML=tab.subs.map(s=>'<button type="button" data-ar="aba:'+s[0]+'"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'+BARRA[s[0]]+'</svg>'+s[1]+'</button>').join('');
+document.body.appendChild(barra);
+const marca=()=>{ barra.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',String(S.tab==='jogos'&&b.dataset.ar==='aba:'+S.sub.jogos))); };
+const desenha=App.render; App.render=function(){ const r=desenha.apply(this,arguments); marca(); return r; };
+
+document.addEventListener('click',ev=>{ const b=ev.target.closest&&ev.target.closest('[data-ar]'); if(!b) return;
+  const [c,v]=b.dataset.ar.split(':');
+  if(c==='jogo'){ S.sel.arj=v; App.go('jogos','jogos'); window.scrollTo(0,0); }
+  else if(c==='modo'){ S.sel.arm=v; App.render(true); }
+  else if(c==='aba'){ if(v==='jogos') S.sel.arj=''; App.go('jogos',v); window.scrollTo(0,0); }
+  else if(c==='conta'){ App.go('perfil','dados'); window.scrollTo(0,0); } });
+
+const css=document.createElement('style'); css.textContent=`
+html[data-tema=noite]{--bg:#0F0B24;--card:#1C1640;--line:#2E2663;--txt:#F4F2FF;--txt2:#A9A2D6;--txt2d:#C3BDEB;--pri:#8B78F5;--pri-soft:#2A2158;--seg-bg:#1C1640;--seg-on:#34286E}
+html body #nav .sec,html body #nav .mais,html body #nav .mais-pop,html body #nav .brand,html[data-area=jogos] body .subtabs{display:none!important}
+@media(max-width:899px){html body #nav{display:none!important}}
+@media(min-width:900px){html body #nav{display:none!important}html body main{margin-left:0!important}}
+#ar-bar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;background:#0F0B24;border-top:1px solid #2E2663;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+#ar-bar button{flex:1;max-width:160px;min-height:52px;border:0;background:none;color:#A9A2D6;font:600 12px/1.2 inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+#ar-bar svg{width:24px;height:24px}#ar-bar button[aria-current=true]{color:#D4F25A}
+[data-act="tema"]{display:none!important}
+.ar-nv{display:inline-block;margin:0 0 12px;padding:7px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:13px}
+.ar-hero{border-radius:24px;padding:20px;color:#fff;background:linear-gradient(135deg,#1D1260,#5F46E7)}.ar-hero>span{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#D4F25A}
+.ar-hero h2{margin:6px 0 4px;font-size:22px;color:#fff}.ar-hero p{margin:0;opacity:.85}.ar-hero div{display:flex;gap:10px;margin-top:16px}
+.ar-go{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border:0;border-radius:99px;background:#D4F25A;color:#140D3F;font:800 16px inherit}.ar-go svg{width:18px;height:18px}
+.ar-tr{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:inherit;font:700 14px inherit}
+.ar-h{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 12px;font-size:16px}.ar-h span{font-size:12px;font-weight:500;color:var(--txt2)}
+.ar-row{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;margin:0 0 10px;padding:12px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--txt);font:inherit;text-align:left;text-decoration:none}
+.ar-row>span:not(.gi){flex:1;min-width:0}.ar-row b,.ar-row small{display:block}.ar-row small{margin-top:3px;color:var(--txt2);font-size:13px}.ar-dest{border:2px solid #D4F25A}
+.ar-play{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#D4F25A;color:#140D3F;flex:none}.ar-play svg{width:18px;height:18px}
+.ar-gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:16px 8px}
+.ar-tl{display:flex;flex-direction:column;align-items:center;gap:8px;padding:0;border:0;background:none;color:var(--txt);font:inherit;text-align:center;text-decoration:none}.ar-tl small{font-size:12px;line-height:1.25}
+.ar-tl .gi,.ar-row .gi,.ar-cab .gi{display:grid;place-items:center;width:62px;height:62px;border-radius:19px;flex:none;box-shadow:0 0 20px -2px color-mix(in srgb,var(--c1) 50%,transparent)}
+.ar-row .gi{width:52px;height:52px;border-radius:16px}.ar-tl .gi svg,.ar-row .gi svg,.ar-cab .gi svg{width:58%;height:58%}
+.gi.ar-img{overflow:hidden;background:none;padding:0}.gi.ar-img img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.ar-seg{display:flex;gap:4px;padding:4px;margin:0 0 6px;border-radius:99px;background:var(--seg-bg)}.ar-seg button{flex:1;min-height:42px;border:0;border-radius:99px;background:none;color:var(--txt2);font:700 14px inherit}.ar-seg button[aria-pressed=true]{background:var(--seg-on);color:#D4F25A}
+.ar-volta{border-color:var(--line);background:var(--card)}.ar-cab{display:flex;align-items:center;gap:14px;margin:16px 0}.ar-cab h2,.ar-cab p{margin:0}.ar-cab p{color:var(--txt2)}
+.ar-pe{text-align:center;margin:24px 0 0;font-size:13px;color:var(--txt2)}.ar-pe a{color:#D4F25A;font-weight:700}`;
+document.head.appendChild(css);
+})();
