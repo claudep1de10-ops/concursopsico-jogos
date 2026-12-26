@@ -178,12 +178,14 @@ const Jg = {
       /* só é erro quando a carta certa já tinha aparecido */
       const par=g.cartas.findIndex((x,j)=>j!==ia&&x.k===a.k), erro=g.vistas.has(par); if(erro){ g.ne++; g.err.add(a.k); Jg.memCartao(g,a.k); }
       g.vistas.add(ia); g.vistas.add(ib);
-      m.innerHTML='<span>'+(erro?'Não é um par. O certo já tinha aparecido.':'Ainda não é um par.')+'</span><button type="button" class="jg-btn" data-jg="mc" id="jg-mc">Continuar</button>';
+      m.innerHTML='<span>'+(erro?'Não é um par. O certo já tinha aparecido.':'Ainda não é um par.')+'</span>';
       [ia,ib].forEach(x=>{ const e=document.getElementById('jg-c'+x); if(e) e.classList.add('mal'); });
-      const bt=document.getElementById('jg-mc'); if(bt) bt.focus({preventScroll:true}); } },
+      /* as cartas desviram sozinhas; Jg.to respeita a pausa */
+      Jg._to=Jg.to(Jg.memSegue,2000); } },
   memSegue(){ const g=Jg.g; if(!g||g.tipo!=='mem'||!g.trava||Jg.pz) return; const l=g.aberta; g.aberta=[]; g.trava=false;
     l.forEach(x=>{ Jg.memPinta(x); const e=document.getElementById('jg-c'+x); if(e) e.classList.remove('mal'); });
-    const m=document.getElementById('jg-m'); m.className='jg-dica'; m.textContent='Vire um termo e uma definição.'; },
+    const m=document.getElementById('jg-m'); m.className='jg-dica'; m.textContent='Vire um termo e uma definição.';
+    const f=document.getElementById('jx-ch'); if(f&&f.dataset.m==='sad') f.dataset.m='idle'; },
   memCartao(g,k){ const p=g.pares[k]; if(g.cartoes&&g.cartoes.has(k)) return; (g.cartoes=g.cartoes||new Set()).add(k);
     Jg.cartaoErro('jg_'+g.s.id+'_mem_'+p[0],p[0],p[1],g.s.a||''); Store.save(); },
   memFim(){ const g=Jg.g; if(!g) return; clearInterval(Jg._iv); const erros=g.ne, nfc=g.err.size, xp=20+Math.max(0,30-5*erros)+Math.min(10,g.mcb*2), seg=Math.round((Date.now()-g.t0)/1000), est=erros<=1?3:erros<=3?2:1;
