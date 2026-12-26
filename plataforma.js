@@ -63,6 +63,19 @@ document.addEventListener('click',ev=>{ const b=ev.target.closest&&ev.target.clo
   else if(c==='aba'){ if(v==='jogos') S.sel.arj=''; App.go('jogos',v); window.scrollTo(0,0); }
   else if(c==='conta'){ App.go('perfil','dados'); window.scrollTo(0,0); } });
 
+/* antes da partida: como jogar e começar (um grupo de jogos por vez). "Começar" usa a mesma ação do "Jogar de novo". */
+const COMO={
+  mem:['Vire um termo e uma definição e ache os pares.','Só conta erro quando a carta certa já tinha aparecido.','3 estrelas com até 1 erro.'],
+  tri:['Toque na caixa certa antes de o tempo acabar.','Você tem 3 vidas e o ritmo acelera com os acertos.','3 estrelas: terminar com vida e acertar 85% ou mais.'],
+  ord:['Toque num item e depois na posição para onde ele vai.','Use "Conferir a ordem" quando terminar.','3 estrelas acertando na primeira conferência.']};
+const age=Jg.act;
+Jg.act=function(a){ const [c,t,id]=a.split(':');
+  const s=c==='abrir'&&COMO[t]&&Jg.achar(t,id); if(!s) return age.apply(this,arguments);
+  Jg.som('tick'); Jg.abre(Jg.NOME[t],s.nome);
+  Jg.tela('<div class="ar-como">'+icone(t)+'<h3>Como jogar</h3><ul>'+COMO[t].map(x=>'<li>'+E(x)+'</li>').join('')+'</ul><p>'+E(Jg.recTxt(t,s.id))+'</p>'+
+    '<div class="jg-bt"><button type="button" class="jg-btn" data-foco data-jg="ini:'+t+':'+s.id+'">Começar</button><button type="button" class="jg-btn g" data-jg="x">Voltar</button></div></div>');
+  const p=document.getElementById('jg-pb'); if(p) p.hidden=true; };
+
 const css=document.createElement('style'); css.textContent=`
 html[data-tema=noite]{--bg:#0F0B24;--card:#1C1640;--line:#2E2663;--txt:#F4F2FF;--txt2:#A9A2D6;--txt2d:#C3BDEB;--pri:#8B78F5;--pri-soft:#2A2158;--seg-bg:#1C1640;--seg-on:#34286E}
 html body #nav .sec,html body #nav .mais,html body #nav .mais-pop,html body #nav .brand,html[data-area=jogos] body .subtabs{display:none!important}
@@ -89,6 +102,7 @@ html body #nav .sec,html body #nav .mais,html body #nav .mais-pop,html body #nav
 .ar-seg{display:flex;gap:4px;padding:4px;margin:0 0 6px;border-radius:99px;background:var(--seg-bg)}.ar-seg button{flex:1;min-height:42px;border:0;border-radius:99px;background:none;color:var(--txt2);font:700 14px inherit}.ar-seg button[aria-pressed=true]{background:var(--seg-on);color:#D4F25A}
 .ar-volta{border-color:var(--line);background:var(--card)}.ar-cab{display:flex;align-items:center;gap:14px;margin:16px 0}.ar-cab h2,.ar-cab p{margin:0}.ar-cab p{color:var(--txt2)}
 .ar-pe{text-align:center;margin:24px 0 0;font-size:13px;color:var(--txt2)}.ar-pe a{color:#D4F25A;font-weight:700}
+.ar-como{max-width:460px;margin:0 auto;text-align:center}.ar-como img.gi{display:block;margin:0 auto;width:92px;height:92px;border-radius:26px}.ar-como ul{list-style:none;padding:0;margin:0 0 14px;text-align:left}.ar-como li{margin:0 0 8px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);line-height:1.4}.ar-como p{color:var(--txt2)}
 /* partidas de Memória, Triagem e Ordem certa: mesmo estilo dos ícones; só aparência */
 html body #jogo .jg-mm .jg-f{background:linear-gradient(135deg,#B4A6FF,#4A35D0);border-radius:18px}
 html body #jogo .jg-mm .jg-v{border-radius:18px;border:2px solid #8B78F5}
@@ -111,14 +125,14 @@ document.head.appendChild(css);
 const AR_EXP=['mente','lila','aqua','pipo','bolt'];
 Jg.jxChar=function(k,m,cls){ const c=['mente','bolt','aqua','pipo','lila'].includes(k)?k:'mente';
   const img=(e)=>'<img class="ar-mc '+(e?'ar-'+e:'ar-normal')+'" src="m-'+c+(e?'-'+e:'')+'.webp" alt="">';
-  return '<span class="jx-ch'+(AR_EXP.includes(c)?' ar-exp':'')+(cls?' '+cls:'')+'" data-m="'+(m||'idle')+'">'+img('')+(AR_EXP.includes(c)?['feliz','triste','preocupado'].map(img).join(''):'')+'</span>'; };
+  return '<span class="jx-ch'+(cls?' '+cls:'')+'"'+(AR_EXP.includes(c)?' data-exp':'')+' data-m="'+(m||'idle')+'">'+img('')+(AR_EXP.includes(c)?['feliz','triste','preocupado'].map(img).join(''):'')+'</span>'; };
 Jg.bosSvg=function(){ return '<span class="bs-svg ar-bs" aria-hidden="true">'+['1','2','3','v'].map(f=>'<img class="f'+f+'" src="chefao-'+f+'.webp" alt="">').join('')+'</span>'; };
 const cssP=document.createElement('style'); cssP.textContent=`
 .jx-ch .ar-mc{display:block;width:100%;height:100%;object-fit:contain;transform-origin:50% 100%;animation:arBoia 2.6s ease-in-out infinite}
 .jx-ch .ar-feliz,.jx-ch .ar-triste,.jx-ch .ar-preocupado{display:none}
 .jx-ch .ar-mc:not(.ar-normal){width:125%;height:125%;max-width:none;margin:-12.5%}
-.jx-ch.ar-exp:is([data-m=happy],[data-m=cheer],[data-m=sad],[data-m=think],[data-m=worry]) .ar-normal{display:none}
-.jx-ch:is([data-m=happy],[data-m=cheer]) .ar-feliz,.jx-ch:is([data-m=sad],[data-m=think]) .ar-triste,.jx-ch[data-m=worry] .ar-preocupado{display:block}
+.jx-ch[data-exp]:is([data-m=happy],[data-m=cheer],[data-m=sad],[data-m=think],[data-m=worry]) .ar-normal{display:none}
+.jx-ch:is([data-m=happy],[data-m=cheer]) .ar-feliz,.jx-ch[data-m=think] .ar-triste,.jx-ch:is([data-m=sad],[data-m=worry]) .ar-preocupado{display:block}
 .jx-ch[data-m=happy] .ar-mc{animation:arPula .75s ease}
 .jx-ch[data-m=cheer] .ar-mc{animation:arDanca .8s ease-in-out infinite}
 .jx-ch[data-m=sad] .ar-mc{animation:arMurcha .7s ease forwards}
@@ -133,7 +147,9 @@ const cssP=document.createElement('style'); cssP.textContent=`
 .ar-bs img{display:none;width:100%;height:100%;object-fit:contain}.ar-bs .f1{display:block}
 [data-f="2"] .ar-bs .f1,[data-f="3"] .ar-bs .f1,[data-f="v"] .ar-bs .f1{display:none}
 [data-f="2"] .ar-bs .f2,[data-f="3"] .ar-bs .f3,[data-f="v"] .ar-bs .fv{display:block}
-html body #jogo .jg-mm .jg-f{background:url(m-mente.webp) center/70% no-repeat,linear-gradient(135deg,#2A2158,#4A35D0)}
+html body #jogo .jg-mm .jg-f{background:url(m-mente.webp) center 18%/auto 62% no-repeat,linear-gradient(135deg,#2A2158,#4A35D0)}
+/* a palavra fica embaixo do mascote, sem cobrir o rosto */
+html body #jogo .jg-mm .jg-c:not(.d) .jg-f{align-content:end;align-items:end;padding-bottom:7%}
 html body #jogo .jg-mm .jg-f svg{display:none}
 html body #nv-ship svg{display:none}
 html body #nv-ship::after{content:"";position:absolute;left:0;top:-10px;width:56px;height:76px;background:url(nave.webp) center/contain no-repeat;animation:arBoia 1.2s ease-in-out infinite}
