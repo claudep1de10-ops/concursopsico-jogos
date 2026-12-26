@@ -443,3 +443,28 @@ M .jg-fim .jg-est span.on svg{animation:none}
 `.replace(/^M(?=[ {])|(?<=[,}{])M(?= )/gm,M);
 document.head.appendChild(cssM);
 })();
+
+/* ===== TRIAGEM: textos no padrão 17/15/15, caixas com letra única e área de queda que não se mexe no erro ===== */
+{ const T='html body #jogo.ar-tri', st=document.createElement('style');
+st.textContent=T+' .jg-ht h2{font-size:17px!important}'+T+' .jg-h .jg-x{font-size:15px!important;font-weight:800!important}'+
+T+' .jg-bin{font-size:15px;overflow-wrap:normal;word-break:normal;hyphens:manual}'+
+T+' #jg-m.jg-dica{flex:none;box-sizing:border-box;height:58px;overflow-y:auto;padding-top:6px;padding-bottom:6px;font-size:15px!important;line-height:1.35}'+
+'@media(max-width:599px){'+T+' #jg-m.jg-dica{height:76px}}'+
+'@media(max-width:380px){'+T+' #jg-m.jg-dica{height:96px}}'+
+T+' #jg-campo{min-height:120px}'+
+/* deitado: a mensagem fica por cima da área de queda, sem empurrar nada */
+'@media(orientation:landscape) and (max-height:500px){'+T+' #jg-m.jg-dica:is(.ok,.no){position:relative;z-index:2;margin-bottom:-64px;background-color:#241a52}}'+
+T+' #jg-campo #jg-ok{position:absolute;left:50%;top:50%;translate:-50% -50%;min-width:180px;min-height:48px;font-size:15px;font-weight:800}';
+document.head.appendChild(st);
+/* um só tamanho nas caixas: só diminui, em todas juntas, se uma palavra não couber na largura */
+const ajusta=()=>{ const bs=[...document.querySelectorAll('#jogo.ar-tri .jg-bin')]; if(!bs.length) return; let f=15;
+  const poe=()=>bs.forEach(b=>b.style.setProperty('font-size',f+'px','important'));
+  bs.forEach(b=>{ b.style.overflowWrap='normal'; b.style.hyphens='manual'; }); poe();
+  while(f>11&&bs.some(b=>b.scrollWidth>b.clientWidth)){ f-=.5; poe(); }
+  bs.forEach(b=>{ if(b.scrollWidth>b.clientWidth) b.style.overflowWrap='anywhere'; }); };
+addEventListener('resize',()=>requestAnimationFrame(ajusta));
+const ini0=Jg.triIni; Jg.triIni=function(){ const o=document.getElementById('jogo'); if(o) o.classList.add('ar-tri'); const r=ini0.apply(this,arguments); ajusta(); if(document.fonts) document.fonts.ready.then(ajusta); return r; };
+/* o botão Continuar vai para a área de queda, que fica vazia depois do erro */
+const erra0=Jg.triErra; Jg.triErra=function(){ const r=erra0.apply(this,arguments); const ok=document.getElementById('jg-ok'), c=document.getElementById('jg-campo');
+  if(ok&&c){ ok.className='jg-btn g'; ok.style.margin='0'; c.appendChild(ok); ok.focus({preventScroll:true}); } return r; };
+}

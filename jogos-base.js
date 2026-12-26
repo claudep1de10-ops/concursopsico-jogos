@@ -216,7 +216,7 @@ const Jg = {
     if(it.b===g.bins[k].id){ if(!it.re) g.ac++; g.seq++; g.mseq=Math.max(g.mseq,g.seq); g.dur=Math.max(4500,g.dur*0.95); const m=document.getElementById('jg-m'); m.className='jg-dica ok'; m.innerHTML=Jg.svg('check','jg-ck')+'<span>'+UI.esc(it.t)+' → <b>'+UI.esc(g.bins[k].t)+'</b></span>';
       Jg.som('ok'); Jg.burst(bin,12); bin.classList.remove('hit'); void bin.offsetWidth; bin.classList.add('hit'); g.pausa=true; document.getElementById('jg-it').style.visibility='hidden'; Jg.triHud(); Jg._to=Jg.to(()=>Jg.triSegue(g),900); }
     else Jg.triErra(k); },
-  triErra(k){ const g=Jg.g, it=g.fila[g.i], certo=g.bins.findIndex(b=>b.id===it.b); g.pausa=true; g.vidas--; g.seq=0; if(!it.re) g.err.push(it); const vol=g.vidas>0&&Jg.retorna(g,it); Jg.triHud(); Jg.som('no');
+  triErra(k){ const g=Jg.g, it=g.fila[g.i], certo=g.bins.findIndex(b=>b.id===it.b); g.pausa=true; g.vidas--; g.seq=0; g.ne=(g.ne||0)+1; if(!it.re) g.err.push(it); const vol=g.vidas>0&&Jg.retorna(g,it); Jg.triHud(); Jg.som('no');
     const m=document.getElementById('jg-m'); m.className='jg-dica no'; m.style.flexWrap='wrap'; m.innerHTML='<span style="flex:1 1 200px">'+(k<0?'Tempo esgotado. ':'Errou. ')+UI.esc(it.t)+' → <b>'+UI.esc(g.bins[certo].t)+'</b>'+(vol?' (volta daqui a pouco)':'')+'</span><button type="button" class="jg-x" id="jg-ok" style="margin-left:auto">Continuar</button>';
     const e=document.getElementById('jg-bin'+certo), st=document.getElementById('jg-campo'); if(e) e.classList.add('certo'); if(st){ st.classList.remove('sk'); void st.offsetWidth; st.classList.add('sk'); }
     document.getElementById('jg-it').style.visibility='hidden';
@@ -225,7 +225,7 @@ const Jg = {
   triFim(){ const g=Jg.g; if(!g) return; cancelAnimationFrame(g.raf); const xp=g.ac*3+Math.min(10,g.mseq)+(g.vidas>0?10:0), pct=g.ac/(g.nb||g.fila.length), est=g.vidas>0&&pct>=.85?3:pct>=.6?2:1, rec=Jg.grava(g.s.id,g.ac,false,xp); Jg.g=null;
     const bins=g.s.bins();
     Jg.fimTela({titulo:g.vidas>0?(est===3?'Triagem perfeita':'Rodada completa'):'Fim das vidas',est:est,xp:xp,rec:rec,antes:g.antes,de:'tri:'+g.s.id,nota:g.s.nota,reverT:g.err.length?'Para rever':'',
-      stats:[['acertos',g.ac],['erros',g.err.length],['maior sequência','x'+g.mseq]],
+      stats:[['acertos',g.ac],['erros',g.ne||0],['maior sequência','x'+g.mseq]],
       rever:g.err.map(it=>{ const bi=bins.findIndex(b=>b.id===it.b); return '<li style="--c:'+Jg.COR[bi%4]+'"><b>'+UI.esc(it.t)+'</b><span>'+UI.esc(bins[bi].t)+'</span></li>'; }).join('')}); }
 };
 /* ===== ORDEM CERTA: toque em dois itens para trocá-los; o que está no lugar fica travado ===== */
