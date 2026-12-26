@@ -107,11 +107,18 @@ html body #jogo .jg-oi{min-height:64px;font-size:18px}
 document.head.appendChild(css);
 
 /* personagens em imagem no lugar dos desenhos: mascotes, chefão e nave */
+/* expressões: feliz, triste e preocupado de cada mascote */
+const AR_EXP=['mente','lila','aqua','pipo','bolt'];
 Jg.jxChar=function(k,m,cls){ const c=['mente','bolt','aqua','pipo','lila'].includes(k)?k:'mente';
-  return '<span class="jx-ch'+(cls?' '+cls:'')+'" data-m="'+(m||'idle')+'"><img class="ar-mc" src="m-'+c+'.webp" alt=""></span>'; };
+  const img=(e)=>'<img class="ar-mc '+(e?'ar-'+e:'ar-normal')+'" src="m-'+c+(e?'-'+e:'')+'.webp" alt="">';
+  return '<span class="jx-ch'+(AR_EXP.includes(c)?' ar-exp':'')+(cls?' '+cls:'')+'" data-m="'+(m||'idle')+'">'+img('')+(AR_EXP.includes(c)?['feliz','triste','preocupado'].map(img).join(''):'')+'</span>'; };
 Jg.bosSvg=function(){ return '<span class="bs-svg ar-bs" aria-hidden="true">'+['1','2','3','v'].map(f=>'<img class="f'+f+'" src="chefao-'+f+'.webp" alt="">').join('')+'</span>'; };
 const cssP=document.createElement('style'); cssP.textContent=`
 .jx-ch .ar-mc{display:block;width:100%;height:100%;object-fit:contain;transform-origin:50% 100%;animation:arBoia 2.6s ease-in-out infinite}
+.jx-ch .ar-feliz,.jx-ch .ar-triste,.jx-ch .ar-preocupado{display:none}
+.jx-ch .ar-mc:not(.ar-normal){width:125%;height:125%;max-width:none;margin:-12.5%}
+.jx-ch.ar-exp:is([data-m=happy],[data-m=cheer],[data-m=sad],[data-m=think],[data-m=worry]) .ar-normal{display:none}
+.jx-ch:is([data-m=happy],[data-m=cheer]) .ar-feliz,.jx-ch:is([data-m=sad],[data-m=think]) .ar-triste,.jx-ch[data-m=worry] .ar-preocupado{display:block}
 .jx-ch[data-m=happy] .ar-mc{animation:arPula .75s ease}
 .jx-ch[data-m=cheer] .ar-mc{animation:arDanca .8s ease-in-out infinite}
 .jx-ch[data-m=sad] .ar-mc{animation:arMurcha .7s ease forwards}
