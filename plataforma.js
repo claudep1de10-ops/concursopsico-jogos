@@ -88,6 +88,49 @@ html body #nav .sec,html body #nav .mais,html body #nav .mais-pop,html body #nav
 .ar-tl img.gi,.ar-row img.gi,.ar-cab img.gi{object-fit:cover;box-shadow:none}
 .ar-seg{display:flex;gap:4px;padding:4px;margin:0 0 6px;border-radius:99px;background:var(--seg-bg)}.ar-seg button{flex:1;min-height:42px;border:0;border-radius:99px;background:none;color:var(--txt2);font:700 14px inherit}.ar-seg button[aria-pressed=true]{background:var(--seg-on);color:#D4F25A}
 .ar-volta{border-color:var(--line);background:var(--card)}.ar-cab{display:flex;align-items:center;gap:14px;margin:16px 0}.ar-cab h2,.ar-cab p{margin:0}.ar-cab p{color:var(--txt2)}
-.ar-pe{text-align:center;margin:24px 0 0;font-size:13px;color:var(--txt2)}.ar-pe a{color:#D4F25A;font-weight:700}`;
+.ar-pe{text-align:center;margin:24px 0 0;font-size:13px;color:var(--txt2)}.ar-pe a{color:#D4F25A;font-weight:700}
+/* partidas de Memória, Triagem e Ordem certa: mesmo estilo dos ícones; só aparência */
+html body #jogo .jg-mm .jg-f{background:linear-gradient(135deg,#B4A6FF,#4A35D0);border-radius:18px}
+html body #jogo .jg-mm .jg-v{border-radius:18px;border:2px solid #8B78F5}
+html body #jogo .jg-mm .jg-c.ok .jg-v{border-color:#D4F25A;box-shadow:0 0 18px -4px #D4F25A}
+html body #jogo .jg-bin{border-radius:22px;border:0;color:#140D3F;font-weight:800;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 55%,#fff),var(--c));box-shadow:0 0 20px -4px var(--c)}
+html body #jogo .jg-item{border-radius:20px;border:2px solid #8B78F5;background:#1C1640;color:#F4F2FF;box-shadow:0 0 22px -4px #8B78F5}
+html body #jogo .jg-oi{border-radius:18px;border-width:2px}
+html body #jogo .jg-btn:not(.g){border:0;border-radius:99px;background:#D4F25A;color:#140D3F;font-weight:800}
+@media(min-width:700px) and (min-height:600px){
+html body #jogo .jg-dica,html body #jogo .oc-crit{font-size:18px}
+html body #jogo .jg-bin{min-height:120px;font-size:20px}
+html body #jogo .jg-item{font-size:22px}
+html body #jogo .jg-ord{max-width:720px;margin-left:auto;margin-right:auto}
+html body #jogo .jg-oi{min-height:64px;font-size:18px}
+}`;
 document.head.appendChild(css);
+
+/* personagens em imagem no lugar dos desenhos: mascotes, chefão e nave */
+Jg.jxChar=function(k,m,cls){ const c=['mente','bolt','aqua','pipo','lila'].includes(k)?k:'mente';
+  return '<span class="jx-ch'+(cls?' '+cls:'')+'" data-m="'+(m||'idle')+'"><img class="ar-mc" src="m-'+c+'.webp" alt=""></span>'; };
+Jg.bosSvg=function(){ return '<span class="bs-svg ar-bs" aria-hidden="true">'+['1','2','3','v'].map(f=>'<img class="f'+f+'" src="chefao-'+f+'.webp" alt="">').join('')+'</span>'; };
+const cssP=document.createElement('style'); cssP.textContent=`
+.jx-ch .ar-mc{display:block;width:100%;height:100%;object-fit:contain;transform-origin:50% 100%;animation:arBoia 2.6s ease-in-out infinite}
+.jx-ch[data-m=happy] .ar-mc{animation:arPula .75s ease}
+.jx-ch[data-m=cheer] .ar-mc{animation:arDanca .8s ease-in-out infinite}
+.jx-ch[data-m=sad] .ar-mc{animation:arMurcha .7s ease forwards}
+.jx-ch[data-m=worry] .ar-mc{animation:arTreme .22s linear infinite}
+.jx-ch[data-m=sleep] .ar-mc{animation:arBoia 4s ease-in-out infinite;filter:brightness(.7)}
+@keyframes arBoia{50%{transform:translateY(-4px)}}
+@keyframes arPula{35%{transform:translateY(-14px) scale(.96,1.06)}70%{transform:scale(1.08,.92)}}
+@keyframes arDanca{25%{transform:rotate(-10deg) translateY(-6px)}75%{transform:rotate(10deg) translateY(-6px)}}
+@keyframes arMurcha{to{transform:scale(1.04,.86)}}
+@keyframes arTreme{25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+.ar-bs{display:block;aspect-ratio:1}html body .bs-arena .ar-bs{filter:none}
+.ar-bs img{display:none;width:100%;height:100%;object-fit:contain}.ar-bs .f1{display:block}
+[data-f="2"] .ar-bs .f1,[data-f="3"] .ar-bs .f1,[data-f="v"] .ar-bs .f1{display:none}
+[data-f="2"] .ar-bs .f2,[data-f="3"] .ar-bs .f3,[data-f="v"] .ar-bs .fv{display:block}
+html body #jogo .jg-mm .jg-f{background:url(m-mente.webp) center/70% no-repeat,linear-gradient(135deg,#2A2158,#4A35D0)}
+html body #jogo .jg-mm .jg-f svg{display:none}
+html body #nv-ship svg{display:none}
+html body #nv-ship::after{content:"";position:absolute;left:0;top:-10px;width:56px;height:76px;background:url(nave.webp) center/contain no-repeat;animation:arBoia 1.2s ease-in-out infinite}
+html body #jogo svg.su-city{display:block;flex:none;width:100%;max-width:460px;height:auto;min-height:250px;margin:6px auto 14px}
+@media(prefers-reduced-motion:reduce){.ar-mc,#nv-ship::after{animation:none!important}}`;
+document.head.appendChild(cssP);
 })();
