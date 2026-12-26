@@ -152,7 +152,7 @@ const Jg = {
       '<p class="jg-dica" id="jg-m" role="status" aria-live="polite">Vire um termo e uma definição e ache os pares.</p>'+
       '<div class="jg-grid jg-mm">'+cartas.map((c,i)=>'<button type="button" class="jg-c'+(c.def?' d':'')+'" id="jg-c'+i+'" data-jg="c:'+i+'" aria-label="Carta fechada '+(i+1)+'"><span class="jg-ci"><span class="jg-f" aria-hidden="true">'+Jg.mancha(i*37+Math.floor(Math.random()*999),'#fff',.9)+'<small>'+(c.def?'Definição':'Termo')+'</small></span><span class="jg-v'+(c.t.length>46?' lg':'')+'" aria-hidden="true">'+UI.esc(c.t)+'</span></span></button>').join('')+'</div>');
     Jg.memObs();
-    clearInterval(Jg._iv); Jg._iv=setInterval(()=>{ const g=Jg.g, e=document.getElementById('jg-tm'); if(!g||g.tipo!=='mem'||!e) return; const s=Math.floor((Date.now()-g.t0)/1000); e.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); },1000); },
+    clearInterval(Jg._iv); Jg._iv=setInterval(()=>{ const g=Jg.g, e=document.getElementById('jg-tm'); if(!g||g.tipo!=='mem'||!e||Jg.pz) return; const s=Math.floor((Date.now()-g.t0)/1000); e.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); },1000); },
   /* a grade ocupa o espaço que sobra da tela; o texto longo diminui até caber */
   memObs(){ if(Jg._ro) Jg._ro.disconnect(); Jg._ro=null; requestAnimationFrame(Jg.memAjusta);
     const b=document.getElementById('jg-b'); if(!b||!window.ResizeObserver) return; Jg._ro=new ResizeObserver(()=>requestAnimationFrame(Jg.memAjusta));

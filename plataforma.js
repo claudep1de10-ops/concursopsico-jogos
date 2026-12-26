@@ -167,21 +167,16 @@ html body #jogo svg.su-city{display:block;flex:none;width:100%;max-width:460px;h
 document.head.appendChild(cssP);
 
 /* ===== MEMÓRIA: tela inicial e partida (só apresentação; regras, XP e recordes seguem no jogos-base.js) ===== */
-const MM_IC={
-  cartas:'<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H10v13H6.500A2.5 2.5 0 0 1 4 14.500zM13 7h4.500A2.500 2.500 0 0 1 20 9.500v8a2.500 2.500 0 0 1-2.500 2.500H13z"/>',
-  olho:'<path d="M12 5c5 0 8.500 4.500 9.500 7-1 2.500-4.500 7-9.500 7s-8.500-4.500-9.500-7C3.500 9.500 7 5 12 5zm0 3.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7z" fill-rule="evenodd"/>',
-  pausa:'<path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/>'};
-const mmIc=n=>'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'+MM_IC[n]+'</svg>';
 const mmEstrelas=n=>'<span class="mm-st" aria-hidden="true">'+[1,2,3].map(i=>'<i class="'+(i<=n?'on':'')+'">'+Jg.svg('star')+'</i>').join('')+'</span>';
 
 function telaMem(s){
   const j=Jg.est(), nv=Jg.nivel(), pares=Math.min(6,s.pares.length), tenho=(j.est||{})[s.id]||0;
   /* a partir da 3ª partida do mesmo tema no dia, o XP vale metade (mesma regra do Jg.grava) */
   const hoje=D.iso(D.today()), metade=!!(j.rep&&j.rep.d===hoje&&(j.rep.n[s.id]||0)>=2);
-  const passo=(ic,t,x)=>'<li><span class="mm-pi">'+mmIc(ic)+'</span><div><b>'+t+'</b><p>'+x+'</p></div></li>';
+  const passo=(t,x)=>'<li><b>'+t+'</b><p>'+x+'</p></li>';
   const faixa=(n,x)=>'<li>'+mmEstrelas(n)+'<span class="mm-sr">'+n+(n===1?' estrela: ':' estrelas: ')+'</span><small>'+x+'</small></li>';
   Jg.tela('<div class="mm-start">'+
-    '<section class="mm-hero"><div class="mm-art" aria-hidden="true"><i></i><i></i></div>'+
+    '<section class="mm-hero">'+icone('mem')+
       '<div><span class="mm-eye">'+pares+' pares · '+(pares*2)+' cartas</span><h3>'+E(s.nome)+'</h3>'+(s.desc?'<p>'+E(s.desc)+'</p>':'')+'</div></section>'+
     '<section class="mm-box mm-xp" aria-label="Seu progresso">'+
       '<div class="mm-lv"><span class="mm-lvn"><small>Nível</small><b>'+nv.n+'</b></span>'+
@@ -190,9 +185,9 @@ function telaMem(s){
       '<dl class="mm-dl"><div><dt>Vale nesta partida</dt><dd>até '+(metade?30:60)+' XP'+(metade?'<small>metade: tema já repetido hoje</small>':'')+'</dd></div>'+
         '<div><dt>Seu recorde</dt><dd>'+E(Jg.recTxt('mem',s.id).replace('Melhor: ',''))+(tenho?mmEstrelas(tenho)+'<span class="mm-sr">'+tenho+' de 3 estrelas</span>':'')+'</dd></div></dl></section>'+
     '<section class="mm-box mm-how"><h4>Como jogar</h4><ul class="mm-pp">'+
-      passo('cartas','Forme os pares','Vire um termo e uma definição que combinem.')+
-      passo('olho','Use a memória','Só conta erro quando a carta certa já tinha aparecido.')+
-      passo('pausa','No seu ritmo','Você pode pausar a partida: o tempo para junto.')+'</ul></section>'+
+      passo('Forme os pares','Vire um termo e uma definição que combinem.')+
+      passo('Use a memória','Só conta erro quando a carta certa já tinha aparecido.')+
+      passo('No seu ritmo','Você pode pausar a partida: o tempo para junto.')+'</ul></section>'+
     '<section class="mm-box mm-goal"><h4>Estrelas</h4><ul>'+faixa(3,'até 1 erro')+faixa(2,'2 ou 3 erros')+faixa(1,'4 ou mais')+'</ul></section>'+
     '<div class="mm-cta"><button type="button" class="jg-btn g" data-jg="x">Voltar</button>'+
       '<button type="button" class="jg-btn" data-foco data-jg="ini:mem:'+s.id+'">'+Jg.svg('play')+'Começar</button></div></div>');
@@ -206,6 +201,14 @@ const memIni0=Jg.memIni; Jg.memIni=function(){ const r=memIni0.apply(this,argume
   if(o) o.classList.add('ar-mem'); if(b){ b.classList.add('mm-play'); if(st) b.insertBefore(st,b.firstChild); } mmPares(); return r; };
 const fim0=Jg.fimTela; Jg.fimTela=function(){ const r=fim0.apply(this,arguments); const b=document.querySelector('#jogo.ar-mem #jg-b'); if(b) b.scrollTop=0; return r; };
 const memPinta0=Jg.memPinta; Jg.memPinta=function(){ const r=memPinta0.apply(this,arguments); mmPares(); return r; };
+
+/* tela baixa: se algum texto ainda não couber, as cartas crescem por igual e o tabuleiro passa a rolar */
+const memAj0=Jg.memAjusta; Jg.memAjusta=function(){ memAj0.apply(this,arguments); const e=document.querySelector('#jg-b .jg-mm'); if(!e||!e.children.length) return;
+  /* palavra longa em carta estreita: aumentar a altura não resolve, então ajusta a largura primeiro */
+  const larga=v=>v.scrollWidth>v.clientWidth;
+  e.querySelectorAll('.jg-v').forEach(v=>{ v.style.overflowWrap=''; let f=parseFloat(getComputedStyle(v).fontSize); while(f>9&&larga(v)){ f-=.5; v.style.fontSize=f+'px'; } if(larga(v)) v.style.overflowWrap='anywhere'; });
+  let h=e.children[0].offsetHeight; const lin=e.style.gridTemplateRows, corta=()=>[...e.querySelectorAll('.jg-v')].some(v=>v.scrollHeight>v.clientHeight||v.scrollWidth>v.clientWidth);
+  for(let i=0;i<30&&corta();i++){ h+=4; e.style.gridTemplateRows=lin.replace(/[\d.]+px/,h+'px'); } };
 
 const M='html body #jogo.ar-mem';
 const cssM=document.createElement('style'); cssM.textContent=`
@@ -239,11 +242,7 @@ M .mm-hero{display:flex;align-items:center;gap:18px;border-color:#43369A;backgro
 M .mm-hero h3{margin:4px 0;font-size:clamp(20px,5.6vw,28px);font-weight:800;line-height:1.15;letter-spacing:-.02em;color:#fff;text-wrap:balance}
 M .mm-hero p{font-size:14px;line-height:1.45;color:#C9C3F0}
 M .mm-eye{font-size:12px;font-weight:700;color:var(--lime)}
-M .mm-art{position:relative;flex:none;width:76px;height:88px}
-M .mm-art i{position:absolute;top:8px;width:50px;height:70px;border-radius:var(--r1);box-sizing:border-box;border:1px solid rgba(255,255,255,.22);box-shadow:var(--sh)}
-M .mm-art i::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px;border:2px solid currentColor;border-radius:4px;transform:rotate(45deg)}
-M .mm-art i:first-child{left:2px;transform:rotate(-9deg);background:#241C58;color:var(--lav)}
-M .mm-art i:last-child{right:2px;transform:rotate(9deg);background:#123B55;color:var(--teal)}
+M .mm-hero img.gi{flex:none;width:92px;height:92px;border-radius:26px}
 M .mm-lv{display:flex;align-items:center;gap:14px}
 M .mm-lv>div{flex:1;min-width:0}
 M .mm-lvn{flex:none;display:grid;place-content:center;width:56px;height:56px;border-radius:var(--r2);background:var(--lime);color:#140D3F;text-align:center;line-height:1}
@@ -264,17 +263,15 @@ M .mm-st i{display:flex;font-style:normal}
 M .mm-st i.on{color:#FFC857}
 M .mm-dl .mm-st{justify-content:flex-start;margin-top:4px;font-size:13px}
 M .mm-start h4{margin-bottom:12px;font-size:14px;font-weight:800;color:#fff}
-M .mm-pp li{display:flex;align-items:flex-start;gap:12px;margin-top:12px}
+M .mm-pp li{margin-top:12px}
 M .mm-pp li:first-child{margin-top:0}
-M .mm-pi{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:var(--r1);background:#2A2160;color:var(--teal)}
-M .mm-pi svg{width:19px;height:19px}
 M .mm-pp b{display:block;font-size:14px;line-height:1.3}
 M .mm-pp p{margin-top:2px;font-size:13px;line-height:1.45;color:#BDB6E8}
 M .mm-goal ul{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 M .mm-goal li{padding:10px 4px;border-radius:var(--r1);background:#130F31;text-align:center}
 M .mm-goal small{display:block;margin-top:5px;font-size:12px;color:#C9C3F0}
 M .mm-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-M .mm-cta{position:sticky;bottom:calc(-14px - env(safe-area-inset-bottom,0px));z-index:2;display:grid;grid-template-columns:1fr 2fr;gap:10px;margin:0 -4px;padding:12px 4px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(15,11,36,0),#0F0B24 30%)}
+M .mm-cta{position:sticky;bottom:calc(-14px - env(safe-area-inset-bottom,0px));z-index:2;display:grid;grid-template-columns:1fr 2fr;gap:10px;margin:0 -4px;padding:12px 4px calc(14px + env(safe-area-inset-bottom,0px));background:#0F0B24;border-top:1px solid #2A2259}
 @media(min-width:820px) and (min-height:560px){
 html body #jogo.ar-mem .mm-start{max-width:980px;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"hero how" "xp goal" "cta cta";align-content:center;min-height:100%;gap:16px}
 html body #jogo.ar-mem .mm-hero{grid-area:hero;padding:24px}html body #jogo.ar-mem .mm-xp{grid-area:xp;padding:20px}
@@ -301,13 +298,15 @@ M .mm-play .jg-cb{grid-column:1;grid-row:1;align-self:start;justify-self:center;
 M .mm-play .jg-cb[hidden]{display:none}
 M .mm-play .jx-sc{display:none}
 
-M .mm-play .jx-st:not(.jx-off){grid-area:st;display:flex;align-items:center;gap:12px;min-width:0;min-height:60px;margin:0;padding:0}
+M .mm-play .jx-st:not(.jx-off){grid-area:st;display:flex;align-items:center;gap:18px;min-width:0;height:76px;margin:0;padding:0 8px}
 M .mm-play .jx-ch{width:60px;height:60px}
+@media(max-height:700px){html body #jogo.ar-mem .mm-play .jx-st:not(.jx-off){height:54px}html body #jogo.ar-mem .mm-play .jx-ch{width:44px;height:44px}}
 M .mm-play .jx-bub{max-width:min(66%,340px);padding:9px 14px;border-radius:var(--r2);border:1px solid #382E75;background:#1C1640;color:#F4F2FF;font-size:14px;box-shadow:none}
 M .mm-play .jx-bub::before{border-color:#382E75}
 @media(max-height:560px){html body #jogo.ar-mem .mm-play .jx-st:not(.jx-off){display:none}}
 
-M .mm-play .jg-dica{grid-area:dica;display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:10px;min-height:58px;margin:0;padding:6px 12px;box-sizing:border-box;border-radius:var(--r2);border:1px solid #2E2663;background:rgba(28,22,64,.75);color:#D8D3FA;font-size:13px;font-weight:500;line-height:1.35;text-align:center;box-shadow:none}
+M .mm-play .jg-dica{grid-area:dica;display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:10px;height:76px;overflow-y:auto;margin:0;padding:6px 12px;box-sizing:border-box;border-radius:var(--r2);border:1px solid #2E2663;background:rgba(28,22,64,.75);color:#D8D3FA;font-size:13px;font-weight:500;line-height:1.35;text-align:center;box-shadow:none}
+M .mm-play .jg-dica>span{min-width:0}
 M .mm-play .jg-dica.ok{justify-content:flex-start;text-align:left;border-color:rgba(212,242,90,.55);background:rgba(212,242,90,.09);color:#F4F2FF}
 M .mm-play .jg-dica.ok .jg-ck{width:20px;height:20px;color:var(--lime)}
 M .mm-play .jg-dica.no{justify-content:space-between;text-align:left;border-color:rgba(255,128,147,.55);background:rgba(255,128,147,.1);color:#FFE3E8}
@@ -315,15 +314,16 @@ M .mm-play .jg-dica .jg-btn{flex:none;min-height:44px;padding:0 18px;font-size:1
 
 @media(orientation:portrait) and (min-width:700px) and (min-height:900px){
 html body #jogo.ar-mem #jg-b.mm-play{row-gap:16px;padding-top:20px}
+html body #jogo.ar-mem .mm-play .jx-st:not(.jx-off){height:128px}
 html body #jogo.ar-mem .mm-play .jx-ch{width:104px;height:104px}
 html body #jogo.ar-mem .mm-play .jx-bub{font-size:17px}
-html body #jogo.ar-mem .mm-play .jg-dica{min-height:68px;font-size:15px}}
+html body #jogo.ar-mem .mm-play .jg-dica{height:80px;font-size:15px}}
 @media(max-height:560px) and (orientation:landscape){
 html body #jogo.ar-mem .jg-h{padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px}
 html body #jogo.ar-mem .jg-h button{height:36px}
 html body #jogo.ar-mem #jg-b.mm-play{max-width:none;padding-top:8px;gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"hud dica" "mm mm"}
-html body #jogo.ar-mem .mm-play .jg-dica{min-height:46px;padding:2px 10px;font-size:12px}
-html body #jogo.ar-mem .mm-play .jg-dica .jg-btn{min-height:40px}}
+html body #jogo.ar-mem .mm-play .jg-dica{height:54px;padding:2px 10px;font-size:12px}
+html body #jogo.ar-mem #jg-m.jg-dica .jg-btn{min-height:40px;height:40px;padding-top:0;padding-bottom:0}}
 
 /* tabuleiro e cartas */
 M .mm-play .jg-mm{grid-area:mm;display:grid;align-content:safe center;justify-content:stretch;width:100%;max-width:none;min-height:0;margin:0;padding:0;animation:none}
@@ -335,36 +335,34 @@ M .jg-mm .jg-f,M .jg-mm .jg-v{position:absolute;inset:0;box-sizing:border-box;ma
 /* verso: termo em lilás, definição em verde-azulado */
 M .jg-mm .jg-f{--k:var(--lav);display:block;border:1px solid #51439F;background:linear-gradient(160deg,#2C2270,#1C1650);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),var(--sh);color:var(--k)}
 M .jg-mm .d .jg-f{--k:var(--teal);border-color:#27718D;background:linear-gradient(160deg,#17496A,#132650)}
-M .jg-mm .jg-f svg{display:none}
-M .jg-mm .jg-f::before{content:"";position:absolute;inset:6px;border:1px solid currentColor;border-radius:12px;opacity:.22}
-M .jg-mm .jg-f::after{content:"";position:absolute;left:50%;top:44%;width:24px;height:24px;margin:-12px;box-sizing:border-box;border:2px solid currentColor;border-radius:6px;transform:rotate(45deg);background:radial-gradient(circle,currentColor 0 3px,transparent 4px)}
+M .jg-mm .jg-f svg{position:absolute;left:50%;top:calc(50% - 11px);width:min(68cqw,calc(100cqh - 36px));height:min(68cqw,calc(100cqh - 36px));translate:-50% -50%}
 M .jg-mm .jg-f small{position:absolute;left:0;right:0;bottom:13px;width:auto;margin:0;padding:0;background:none;color:var(--k);font-size:11px;font-size:clamp(10px,11cqw,13px);font-weight:700;letter-spacing:.01em;text-align:center;text-transform:none;opacity:1}
 /* frente */
-M .jg-mm .jg-v{transform:rotateY(180deg);display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:14px 8px 10px;border:2px solid #CFC8F5;border-top:6px solid #7C66E8;background:#FBFAFF;color:#140D3F;box-shadow:var(--sh);font-size:14px;font-size:clamp(13px,12.5cqw,21px);font-weight:700;line-height:1.22;text-align:center;overflow-wrap:normal}
+M .jg-mm .jg-v{transform:rotateY(180deg);display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:17px 6px;border:2px solid #CFC8F5;background:#FBFAFF;color:#140D3F;box-shadow:var(--sh);font-size:14px;font-size:clamp(13px,12.5cqw,21px);font-weight:700;line-height:1.22;text-align:center;overflow-wrap:normal}
 M .jg-mm .jg-v.lg{font-size:12px;font-size:clamp(12px,10.5cqw,17px);font-weight:600}
-M .jg-mm .d .jg-v{border-top-color:#1599B4}
-M .jg-mm .jg-v::before{content:none}
-M .jg-mm .jg-v::after{content:none}
-/* estados: aberta, erro e par feito */
-M .jg-mm .jg-c.on .jg-v{border-color:var(--lime);box-shadow:0 0 0 2px var(--lime),var(--sh)}
-M .jg-mm .jg-c.mal .jg-v{border-color:var(--bad);background:#FFF0F2;box-shadow:0 0 0 2px var(--bad),var(--sh)}
+M .jg-mm .d .jg-v{border-color:#9FD8E4}
+@container (max-width:100px){.ar-mem .jg-mm .jg-v{padding-left:3px;padding-right:3px}}
+M .jg-mm .jg-v::before,M .jg-mm .jg-v::after{content:none}
+/* estados: só mudam as cores; o tamanho e o recuo do texto são sempre iguais */
+M .jg-mm .jg-c.on .jg-v{border-color:var(--lime);box-shadow:inset 0 0 0 2px var(--lime),var(--sh)}
+M .jg-mm .jg-c.mal .jg-v{border-color:var(--bad);background:#FFF0F2;box-shadow:inset 0 0 0 2px var(--bad),var(--sh)}
 M .jg-mm .jg-c.ok{cursor:default}
-M .jg-mm .jg-c.ok .jg-v{border:2px solid rgba(212,242,90,.7);border-top-width:6px;border-top-color:var(--lime);background:#1B2A3A;color:#EFFFD0;box-shadow:none;padding-bottom:28px}
-M .jg-mm .jg-c.ok .jg-v::after{content:"✓ " attr(data-n);position:absolute;left:50%;bottom:6px;translate:-50% 0;padding:2px 8px;border-radius:99px;background:var(--lime);color:#140D3F;font-size:11px;font-weight:800;line-height:1.3;white-space:nowrap}
+M .jg-mm .jg-c.ok .jg-v{border-color:var(--lime);background:#1B2A3A;color:#EFFFD0;box-shadow:none}
+M .jg-mm .jg-c.ok .jg-v::after{content:"✓ " attr(data-n);position:absolute;right:5px;top:3px;color:var(--lime);font-size:10px;font-weight:800;line-height:12px;white-space:nowrap}
 @media(hover:hover){html body #jogo.ar-mem .jg-mm .jg-c:not(.on):not(.ok):hover .jg-ci{translate:0 -3px}}
-@container (max-height:104px){.ar-mem .jg-mm .jg-f::after{top:38%;width:18px;height:18px;margin:-9px}.ar-mem .jg-mm .jg-f small{bottom:8px}}
+@container (max-height:104px){.ar-mem .jg-mm .jg-f small{bottom:7px}.ar-mem .jg-mm .jg-v{padding:13px 4px 4px}}
 
 /* tablet deitado e computador: painel ao lado e tabuleiro maior */
 @media(min-width:860px) and (min-height:561px) and (orientation:landscape){
 html body #jogo.ar-mem #jg-b.mm-play{max-width:1240px;column-gap:24px;row-gap:12px;padding:20px 24px;grid-template-columns:300px minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);grid-template-areas:"st mm" "hud mm" "dica mm" ". mm"}
-html body #jogo.ar-mem .mm-play .jx-st:not(.jx-off){flex-direction:column;justify-content:center;gap:10px;padding:18px 12px;border-radius:var(--r3);border:1px solid #2E2663;background:#171136;text-align:center}
+html body #jogo.ar-mem .mm-play .jx-st:not(.jx-off){flex-direction:column;justify-content:center;gap:24px;height:auto;padding:24px 12px 14px;border-radius:var(--r3);border:1px solid #2E2663;background:#171136;text-align:center}
 html body #jogo.ar-mem .mm-play .jx-ch{width:128px;height:128px}
 html body #jogo.ar-mem .mm-play .jx-bub{max-width:100%}
 html body #jogo.ar-mem .mm-play .jx-bub::before{left:50%;top:-6px;margin:0 0 0 -6px;transform:rotate(135deg)}
 html body #jogo.ar-mem .mm-play .jg-hud{grid-template-columns:1fr 1fr}
 html body #jogo.ar-mem .mm-play .jg-pp{grid-column:1/-1}
 html body #jogo.ar-mem #jg-t{grid-column:1;grid-row:2}html body #jogo.ar-mem #jg-tm{grid-column:2;grid-row:2}
-html body #jogo.ar-mem .mm-play .jg-dica{min-height:76px;font-size:14px}
+html body #jogo.ar-mem .mm-play .jg-dica{height:148px;font-size:14px}
 html body #jogo.ar-mem .mm-play .jg-dica.no{flex-direction:column;justify-content:center;text-align:center}}
 
 /* ---------- fim da partida ---------- */
@@ -399,10 +397,30 @@ M .jg-fim .jg-nota{margin:0 0 12px;font-size:12px;line-height:1.5;color:#A9A2D6}
 M .jg-fim .jg-bt{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 M .jg-fim .jg-bt .jg-btn{flex:1 1 200px}
 
+/* ---------- cartas e mascote: sem deformar ---------- */
+M .jg-mm .jg-c,M .jg-mm .jg-c.ok{animation:none}
+M .jg-mm .jg-c:active{scale:1}
+M .jx-ch.tap{animation:none}
+M .jx-ch[data-m=happy] .ar-mc{animation:mmSobe .75s ease}
+M .jx-ch[data-m=sad] .ar-mc{animation:mmDesce .7s ease forwards}
+
+/* ---------- pausa: mesmos botões das outras telas ---------- */
+M .jg-pz{position:absolute;inset:0;z-index:5;display:flex;overflow-y:auto;padding:16px;box-sizing:border-box;background:rgba(15,11,36,.96)}
+M .jg-pzi{box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;gap:10px;width:100%;max-width:360px;margin:auto;padding:28px 20px 20px;border-radius:var(--r3);border:1px solid #2E2663;background:#1A143C;box-shadow:var(--sh);color:#F4F2FF;text-align:center}
+M .jg-pzi .jx-ch.big{align-self:center;flex:none;margin:0 auto 8px}
+M .jg-pzi h3{margin:0;font-size:22px;color:#fff}
+M .jg-pzi p{margin:0 0 6px;font-size:14px;line-height:1.45;color:#C9C3F0}
+M .jg-pzi .jg-btn{display:flex;align-items:center;justify-content:center;min-height:50px;margin:0;padding:0 22px;border-radius:99px;font:800 15px/1.2 inherit;font-family:inherit;cursor:pointer}
+M .jg-pzi .jg-btn.g{border:1px solid #443A8A;background:#1C1640;color:#F4F2FF}
+M .jg-fim .jx-fc{gap:20px;padding:16px 0 6px}
+@media(max-height:560px){html body #jogo.ar-mem .jg-pz{padding:8px}html body #jogo.ar-mem .jg-pzi{gap:6px;padding:12px 16px}
+html body #jogo.ar-mem .jg-pzi .jx-ch.big{width:56px;height:56px;margin:0 auto}html body #jogo.ar-mem .jg-pzi p{margin:0;font-size:12px}
+html body #jogo.ar-mem .jg-pzi .jg-btn{min-height:44px}}
+
 /* ---------- microanimações ---------- */
 @keyframes mmUp{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
-@keyframes mmPar{0%{scale:1}40%{scale:1.06}100%{scale:1}}
-@keyframes mmAro{from{box-shadow:0 0 0 0 rgba(212,242,90,.75)}to{box-shadow:0 0 0 12px rgba(212,242,90,0)}}
+@keyframes mmAro{from{box-shadow:inset 0 0 0 5px rgba(212,242,90,.8)}to{box-shadow:inset 0 0 0 0 rgba(212,242,90,0)}}
+@keyframes mmSobe{35%{transform:translateY(-8px)}}@keyframes mmDesce{to{transform:translateY(4px)}}
 @keyframes mmNao{0%,100%{translate:0 0}25%{translate:-6px 0}50%{translate:5px 0}75%{translate:-3px 0}}
 @keyframes mmEstrela{0%{opacity:0;scale:.3;rotate:-30deg}70%{opacity:1;scale:1.15}100%{scale:1;rotate:0deg}}
 @keyframes mmCresce{from{scale:0 1}}
@@ -410,7 +428,6 @@ M .jg-fim .jg-bt .jg-btn{flex:1 1 200px}
 M .mm-start>section{animation:mmUp .4s ease-out backwards}
 M .mm-start>section:nth-child(2){animation-delay:60ms}M .mm-start>section:nth-child(3){animation-delay:120ms}M .mm-start>section:nth-child(4){animation-delay:180ms}
 M .mm-bar i{animation:mmCresce .8s .25s cubic-bezier(.2,.8,.2,1) backwards}
-M .jg-mm .jg-c.ok{animation:mmPar .5s .3s ease-out}
 M .jg-mm .jg-c.ok .jg-v{animation:mmAro .8s .45s ease-out}
 M .jg-mm .jg-c.mal{animation:mmNao .4s .4s ease-in-out}
 M .mm-play .jg-pp i.f{transform-origin:0 50%;animation:mmCresce .45s ease-out}
