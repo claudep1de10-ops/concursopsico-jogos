@@ -279,10 +279,29 @@ body{font-size:16px}
 #mao .k.fora{box-shadow:0 0 0 3px #ff6fae}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .k u{line-height:1.15}
+/* celular em pé: a partida inteira cabe na tela, sem barra por cima das cartas */
 @media(max-width:699px) and (orientation:portrait){
-#mao{--g:4px}
-#mao .k u{padding:0}
-.acoes{position:sticky;bottom:0;z-index:6;max-width:none;margin:6px -12px 0;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--bg)}}
+.topo{padding-top:4px;padding-bottom:4px}#menu{min-height:32px}
+#jogo{padding:0 8px}
+#campo{gap:4px;padding-top:6px;padding-bottom:6px}
+.jog{gap:2px}
+#campo .rival s{width:24px;height:34px;margin-left:-12px}
+#campo .rival s:first-child{margin-left:0}
+#campo.quatro #r0 s,#campo.quatro #r2 s{width:32px;height:21px;margin-top:-14px;margin-left:0}
+#campo.quatro #r0 s:first-child,#campo.quatro #r2 s:first-child{margin-top:0}
+#campo.quatro .mesa,.mesa{gap:14px}
+.monte-l,.pilha-l{gap:7px}
+.m{height:58px;min-height:0;margin-top:6px;padding:2px 10px;overflow-y:auto;line-height:1.22}
+.m.longa{font-size:12px}
+#campo .mesa .pilha,#campo .mesa #lixo{width:112px}
+#campo .mesa #lixo{aspect-ratio:auto;height:calc(var(--m,72px)*1.48);padding:19px 3px 2px}
+#lixo em{display:none}
+#mao .k u{line-height:1.1}#mao .k span{padding:0}
+#log{display:none}
+#mao{--g:4px;margin-top:6px;padding-top:6px;padding-bottom:6px}
+#mao .k u{padding:0 1px;font-weight:700}
+#mao.mini .k{padding:20px 0 2px}
+.acoes{margin-top:6px;padding-bottom:6px}.acoes button{min-height:46px}}
 </style></head><body>
 <div id="inicio"><div class="ini">
 <header class="ini-marca"><img class="ic-jg" src="ic-jandira.webp" alt="" width="96" height="96">
@@ -380,11 +399,11 @@ Object.assign(el.style,{left:'0',top:'0',width:w+'px',height:h+'px',transform:''
 const pos=r=>`translate(${r.left+r.width/2-w/2}px,${r.top+r.height/2-h/2}px)`;
 return el.animate([{transform:pos(A)},{transform:pos(B)}],{duration:380,easing:'ease-in-out',fill:'forwards'}).finished.catch(()=>{}).then(()=>{el.remove();if(some)some.style.visibility=''})}
 function encaixa(){const m=document.getElementById('mao'),deitado=matchMedia('(max-height:500px) and (orientation:landscape)').matches,tablet=matchMedia('(min-width:700px) and (min-height:600px)').matches;
-document.documentElement.style.setProperty('--m',Math.round(deitado?Math.max(52,Math.min(90,innerHeight*.22)):Math.max(52,Math.min(tablet?136:112,innerHeight*(tablet?(innerWidth>innerHeight?.17:.14):innerHeight<700?.11:.125),innerWidth*(innerWidth>=900&&innerWidth>innerHeight?.12:.23))))+'px');
+document.documentElement.style.setProperty('--m',Math.round(deitado?Math.max(52,Math.min(90,innerHeight*.22)):Math.max(52,Math.min(tablet?136:112,innerHeight*(tablet?(innerWidth>innerHeight?.17:.14):innerWidth<700&&innerHeight>innerWidth?.092:innerHeight<700?.11:.125),innerWidth*(innerWidth>=900&&innerWidth>innerHeight?.12:.23))))+'px');
 if(!m.children.length)return;
 const W=Math.min(m.clientWidth,1300)-18,H=Math.max(innerHeight-(m.getBoundingClientRect().top+scrollY)-(deitado?52:74),deitado?190:230);let best={w:0};
 for(const r of [1,2,3]){const c=Math.ceil(10/r),g=tablet?8:6,h=(H-22-(r-1)*g)/r,w=Math.floor(Math.min((W-(c-1)*g)/c,h/1.35,160));if(w>best.w)best={w,c,h:Math.floor(Math.min(h,w*(w<70?1.75:1.55)))}}
-if(!deitado&&innerWidth<700){const w=Math.floor((W-8)/4);best={w,c:4,h:Math.round(w*1.8)}}
+if(!deitado&&innerWidth<700){const w=Math.floor((W-8)/4),resto=innerHeight-(m.getBoundingClientRect().top+scrollY)-(document.querySelector('.acoes').offsetHeight+6)-22;best={w,c:4,h:Math.max(84,Math.min(Math.round(w*1.7),Math.floor(resto/3)))}}
 m.style.setProperty('--w',best.w+'px');m.style.setProperty('--h',best.h+'px');m.style.setProperty('--cols',best.c);m.classList.toggle('mini',best.w<96);
 document.documentElement.style.setProperty('--fc',Math.round(Math.max(12,Math.min(19,best.w/7))))}
 addEventListener('resize',()=>{UNICO.clear();encaixa();ajusta()});
@@ -412,7 +431,7 @@ $('msg').textContent=S.fim==1?'Você bateu! Confira suas famílias no gabarito.'
 $('monte').disabled=dez||!!S.fim||!!S.pensa;$('lixo').disabled=!!S.fim||!!S.pensa||(dez?S.sel===null:!t);
 $('lixo').style.setProperty('--n',t?T[t.t][1]:'#555');$('lixo').innerHTML=t?`<i>${sim(t)}${sb(T[t.t][0])}</i><span><u>${txt(t)}</u></span><em>${T[t.t][0]}</em>`:'<span>Descarte</span>';
 $('sob').innerHTML=S.x.slice(-7,-1).map(c=>`<i style="--c:${T[c.t][1]};rotate:${(c.f*7+c.t*5)%19-9}deg"></i>`).join('');
-$('msg').classList.toggle('vez',!S.fim&&!S.pensa);
+$('msg').classList.toggle('vez',!S.fim&&!S.pensa);$('msg').classList.toggle('longa',$('msg').textContent.length>70);
 $('log').hidden=!S.log.length;$('log').innerHTML=S.log.slice(0,1).map(l=>`<div>${sb(l)}</div>`).join('');
 $('bater').disabled=!!S.fim||!!S.pensa;$('dica').textContent=`Dica (${S.dicas})`;$('dica').disabled=S.sel===null||!!S.fim||(!S.dicas&&!S.vistas.includes(S.eu[S.sel].f));ajusta();if(!S.fim)$('fim').hidden=true;else if(S.fim<3&&!S.viu){S.viu=1;registra(S.fim==1?'Você':nome(S.quem));festa()}}
 function festa(){const eu=S.fim==1;let h=eu?S.eu:S.pcs[S.quem],de;
