@@ -204,10 +204,15 @@ const memPinta0=Jg.memPinta; Jg.memPinta=function(){ const r=memPinta0.apply(thi
 
 /* tela baixa: se algum texto ainda não couber, as cartas crescem por igual e o tabuleiro passa a rolar */
 const memAj0=Jg.memAjusta; Jg.memAjusta=function(){ memAj0.apply(this,arguments); const e=document.querySelector('#jg-b .jg-mm'); if(!e||!e.children.length) return;
-  /* palavra longa em carta estreita: aumentar a altura não resolve, então ajusta a largura primeiro */
-  const larga=v=>v.scrollWidth>v.clientWidth;
-  e.querySelectorAll('.jg-v').forEach(v=>{ v.style.overflowWrap=''; let f=parseFloat(getComputedStyle(v).fontSize); while(f>9&&larga(v)){ f-=.5; v.style.fontSize=f+'px'; } if(larga(v)) v.style.overflowWrap='anywhere'; });
-  let h=e.children[0].offsetHeight; const lin=e.style.gridTemplateRows, corta=()=>[...e.querySelectorAll('.jg-v')].some(v=>v.scrollHeight>v.clientHeight||v.scrollWidth>v.clientWidth);
+  /* um só tamanho em todas as cartas, calculado pela largura da carta, não pelo texto */
+  const vs=[...e.querySelectorAll('.jg-v')], larga=()=>vs.some(v=>v.scrollWidth>v.clientWidth), corta=()=>larga()||vs.some(v=>v.scrollHeight>v.clientHeight);
+  let f=Math.round(Math.max(12,Math.min(17,e.children[0].offsetWidth*.115))*2)/2;
+  const poe=()=>vs.forEach(v=>{ v.style.fontSize=f+'px'; v.style.fontWeight=700; });
+  vs.forEach(v=>v.style.overflowWrap=''); poe();
+  while(f>12&&corta()){ f-=.5; poe(); }
+  while(f>9&&larga()){ f-=.5; poe(); }
+  if(larga()) vs.forEach(v=>v.style.overflowWrap='anywhere');
+  let h=e.children[0].offsetHeight; const lin=e.style.gridTemplateRows;
   for(let i=0;i<30&&corta();i++){ h+=4; e.style.gridTemplateRows=lin.replace(/[\d.]+px/,h+'px'); } };
 
 const M='html body #jogo.ar-mem';
@@ -223,7 +228,7 @@ M button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 /* cabeçalho */
 M .jg-h{flex:none;display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;margin:0;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:rgba(15,11,36,.7);border:0;border-bottom:1px solid #2A2259}
 M .jg-ht{flex:1;min-width:0}
-M .jg-ht h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-.01em;line-height:1.2;color:#fff}
+M .jg-ht h2{margin:0;font-size:17px;font-weight:800;letter-spacing:-.01em;line-height:1.2;color:#fff}
 M .jg-ht span{display:block;margin-top:1px;font-size:12px;color:#A9A2D6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 M .jg-xp{flex:none;padding:7px 12px;border-radius:99px;border:1px solid rgba(212,242,90,.35);background:rgba(212,242,90,.08);color:var(--lime);font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 M .jg-h button{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;height:40px;margin:0;padding:0 14px;border-radius:var(--r1);border:1px solid #382E75;background:#1C1640;color:#F4F2FF;font:700 13px/1 inherit;font-family:inherit;box-shadow:none;cursor:pointer}
@@ -305,7 +310,7 @@ M .mm-play .jx-bub{max-width:min(66%,340px);padding:9px 14px;border-radius:var(-
 M .mm-play .jx-bub::before{border-color:#382E75}
 @media(max-height:560px){html body #jogo.ar-mem .mm-play .jx-st:not(.jx-off){display:none}}
 
-M .mm-play .jg-dica{grid-area:dica;display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:10px;height:76px;overflow-y:auto;margin:0;padding:6px 12px;box-sizing:border-box;border-radius:var(--r2);border:1px solid #2E2663;background:rgba(28,22,64,.75);color:#D8D3FA;font-size:13px;font-weight:500;line-height:1.35;text-align:center;box-shadow:none}
+M .mm-play .jg-dica{grid-area:dica;display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:10px;height:76px;overflow-y:auto;margin:0;padding:6px 12px;box-sizing:border-box;border-radius:var(--r2);border:1px solid #2E2663;background:rgba(28,22,64,.75);color:#D8D3FA;font-size:15px;font-weight:500;line-height:1.35;text-align:center;box-shadow:none}
 M .mm-play .jg-dica>span{min-width:0}
 M .mm-play .jg-dica.ok{justify-content:flex-start;text-align:left;border-color:rgba(212,242,90,.55);background:rgba(212,242,90,.09);color:#F4F2FF}
 M .mm-play .jg-dica.ok .jg-ck{width:20px;height:20px;color:var(--lime)}
@@ -322,7 +327,7 @@ html body #jogo.ar-mem .mm-play .jg-dica{height:80px;font-size:15px}}
 html body #jogo.ar-mem .jg-h{padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px}
 html body #jogo.ar-mem .jg-h button{height:36px}
 html body #jogo.ar-mem #jg-b.mm-play{max-width:none;padding-top:8px;gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"hud dica" "mm mm"}
-html body #jogo.ar-mem .mm-play .jg-dica{height:54px;padding:2px 10px;font-size:12px}
+html body #jogo.ar-mem .mm-play .jg-dica{height:54px;padding:2px 10px;font-size:15px}
 html body #jogo.ar-mem #jg-m.jg-dica .jg-btn{min-height:40px;height:40px;padding-top:0;padding-bottom:0}}
 
 /* tabuleiro e cartas */
@@ -362,7 +367,7 @@ html body #jogo.ar-mem .mm-play .jx-bub::before{left:50%;top:-6px;margin:0 0 0 -
 html body #jogo.ar-mem .mm-play .jg-hud{grid-template-columns:1fr 1fr}
 html body #jogo.ar-mem .mm-play .jg-pp{grid-column:1/-1}
 html body #jogo.ar-mem #jg-t{grid-column:1;grid-row:2}html body #jogo.ar-mem #jg-tm{grid-column:2;grid-row:2}
-html body #jogo.ar-mem .mm-play .jg-dica{height:148px;font-size:14px}
+html body #jogo.ar-mem .mm-play .jg-dica{height:148px;font-size:15px}
 html body #jogo.ar-mem .mm-play .jg-dica.no{flex-direction:column;justify-content:center;text-align:center}}
 
 /* ---------- fim da partida ---------- */
