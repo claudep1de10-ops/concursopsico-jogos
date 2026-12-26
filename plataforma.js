@@ -575,3 +575,12 @@ document.head.appendChild(st); }
 { const st=document.createElement('style');
 st.textContent='html body #jogo #jg-pb.jg-p{font-size:0!important;gap:0!important;width:44px;min-width:44px;min-height:44px;padding:0!important;justify-content:center;align-items:center}html body #jogo #jg-pb.jg-p .jg-i{width:18px;height:18px;font-size:18px}html body #jogo #jg-pb[hidden]{display:none!important}';
 document.head.appendChild(st); }
+
+/* sem rolagem dentro de caixas pequenas: tudo aparece na própria tela */
+{ const st=document.createElement('style'), B='html body #jogo.ar-mem #jg-b';
+st.textContent=`
+B>:is(.jg-rv,.jg-tx),B:has(>.jg-cp)>.jg-rv,B:has(>.bs-arena)>.jg-tx{max-height:none!important;min-height:0!important;height:auto!important;overflow:visible!important;flex:none!important}
+B:has(>.jg-cp)>.jg-rv{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+B:has(>.jg-cp)>.jg-rv>*{margin:0;padding-top:4px;padding-bottom:4px}
+@media(orientation:portrait){B:has(>.jg-cp)>.jg-rv{grid-template-columns:repeat(3,minmax(0,1fr))}}`.replace(/(^|[\n{},])B(?=[\s:>])/g,'$1'+B);
+document.head.appendChild(st); }
