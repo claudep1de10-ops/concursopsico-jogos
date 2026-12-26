@@ -19,6 +19,10 @@ const tile=t=>{ const dentro=icone(t)+'<small>'+E(nome(t))+'</small>';
 const titulo=(t,x)=>'<h3 class="ar-h">'+t+(x?'<span>'+x+'</span>':'')+'</h3>';
 const linha=(t,id,rot,sub)=>'<button type="button" class="ar-row" data-jg="abrir:'+t+':'+id+'">'+icone(t)+'<span><b>'+E(rot)+'</b><small>'+E(sub)+'</small></span><i class="ar-play">'+Jg.svg('play')+'</i></button>';
 
+/* listas de temas e demais telas usam o mesmo ícone do catálogo (o desenho antigo fica só em "Minha conta") */
+const giAntigo=Jg.gi;
+Jg.gi=function(t,cls){ return CATS.some(c=>c[1].includes(t))?'<img class="gi ar-ic'+(cls?' '+cls:'')+'" src="ic-'+t+'.webp" alt="">':giAntigo.apply(this,arguments); };
+
 /* tela de assuntos (a antiga aba Jogar), sem o destaque e os desafios, que agora ficam no Início */
 const antiga=Screens.jogos.inicio;
 function porAssunto(){ S.sel.jde=''; const d=document.createElement('div'); d.innerHTML=antiga.apply(Screens.jogos,[]).body;
@@ -46,7 +50,7 @@ Screens.jogos.jogos=function(){
 
 const placar=Screens.jogos.placar;
 Screens.jogos.placar=function(){ const r=placar.apply(this,arguments);
-  r.body+='<button type="button" class="ar-row" data-ar="conta:">'+Jg.gi('qso')+'<span><b>Minha conta</b><small>Entrar, sincronizar e backup</small></span></button>'; return r; };
+  r.body+='<button type="button" class="ar-row" data-ar="conta:">'+giAntigo.call(Jg,'qso')+'<span><b>Minha conta</b><small>Entrar, sincronizar e backup</small></span></button>'; return r; };
 
 const BARRA={inicio:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',jogos:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
   trilha:'<path d="M6 3a3 3 0 0 1 1 5.800V12h10a1 1 0 0 1 1 1v2.200a3 3 0 1 1-2 0V14H7v1.200a3 3 0 1 1-2 0V8.800A3 3 0 0 1 6 3z"/>',placar:'<path d="M7 3h10v2h4v3a4 4 0 0 1-4.300 4A5 5 0 0 1 13 14.900V18h4v3H7v-3h4v-3.100A5 5 0 0 1 7.300 12 4 4 0 0 1 3 8V5h4z"/>'};
@@ -103,6 +107,7 @@ html body #nav .sec,html body #nav .mais,html body #nav .mais-pop,html body #nav
 .ar-volta{border-color:var(--line);background:var(--card)}.ar-cab{display:flex;align-items:center;gap:14px;margin:16px 0}.ar-cab h2,.ar-cab p{margin:0}.ar-cab p{color:var(--txt2)}
 .ar-pe{text-align:center;margin:24px 0 0;font-size:13px;color:var(--txt2)}.ar-pe a{color:#D4F25A;font-weight:700}
 .ar-como{max-width:460px;margin:0 auto;text-align:center}.ar-como img.gi{display:block;margin:0 auto;width:92px;height:92px;border-radius:26px}.ar-como ul{list-style:none;padding:0;margin:0 0 14px;text-align:left}.ar-como li{margin:0 0 8px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);line-height:1.4}.ar-como p{color:var(--txt2)}
+html body img.gi.ar-ic{object-fit:cover;background:none;box-shadow:none}html body img.gi.ar-ic.sm{width:52px;height:52px;border-radius:15px;flex:none}
 /* partidas de Memória, Triagem e Ordem certa: mesmo estilo dos ícones; só aparência */
 html body #jogo .jg-mm .jg-f{background:linear-gradient(135deg,#B4A6FF,#4A35D0);border-radius:18px}
 html body #jogo .jg-mm .jg-v{border-radius:18px;border:2px solid #8B78F5}

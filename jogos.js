@@ -240,31 +240,39 @@ const FR={ok:['Isso aí!','Mandou bem!','Certeira!','Boa!','É isso!','Show!','N
 const J={k:'mente',st:0,mx:0,mt:0,iv:0,ult:''};
 const el=id=>document.getElementById(id);
 
-function humor(m,ms){ const e=el('jx-ch'); if(!e||(Jg.pz&&m!=='sleep')) return;
+function humor(m,ms){ const e=el('jx-ch'); if(!e||(Jg.pz&&m!=='sleep')||(J.preso&&m!=='sleep')) return;
   e.dataset.m=''; void e.offsetWidth; e.dataset.m=m; clearTimeout(J.mt);
   if(m!=='idle'&&m!=='sleep') J.mt=setTimeout(()=>{ const x=el('jx-ch'); if(x&&!Jg.pz&&x.dataset.m!=='worry') x.dataset.m='idle'; },ms||1500); }
 function fala(t,m,ms){ const b=el('jx-bub'); if(b&&!Jg.pz){ b.firstChild.textContent=t; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); } if(m) humor(m,ms); }
 function sc(){ const c=el('jx-sc'); if(!c) return; if(J.st<2){ c.hidden=true; return; } c.hidden=false; c.innerHTML=Jg.svg('flame')+'x'+J.st; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
 function reage(t){ if(!el('jx-ch')) return;
-  if(t==='ok'){ J.st++; J.mx=Math.max(J.mx,J.st); sc(); if(J.st>=3) fala(J.st>=5?'Imparável! x'+J.st:'Sequência x'+J.st+'!','cheer',1900); else fala(pick(FR.ok),'happy'); }
-  else if(t==='no'){ J.st=0; sc(); fala(pick(FR.no),'sad',2000); }
+  if(t==='ok'){ solta(); J.st++; J.mx=Math.max(J.mx,J.st); sc(); if(J.st>=3) fala(J.st>=5?'Imparável! x'+J.st:'Sequência x'+J.st+'!','cheer',1900); else fala(pick(FR.ok),'happy'); }
+  else if(t==='no'){ J.st=0; sc(); solta(); fala(pick(FR.no),'sad',2000); clearTimeout(J.mt); J.preso=true; J.bt=false; }
   else if(t==='vai') fala('Vai!','cheer',900);
   else if(t==='tick'){ const e=el('jx-ch'); if(e&&!Jg.pz){ e.classList.remove('tap'); void e.offsetWidth; e.classList.add('tap'); } } }
 
+/* depois de um erro o rosto preocupado fica até a pessoa seguir em frente */
+const SEGUE='#jg-mc,#jg-ok,#ds-ct,[data-jg="tcont"],[data-jg="bsn"],[data-jg="tbn"],[data-jg="imn"],[data-jg="sun"],[data-jg="qsc"]';
+function solta(){ if(!J.preso) return; J.preso=false; const e=el('jx-ch'); if(e&&!Jg.pz) e.dataset.m='idle'; }
+document.addEventListener('click',ev=>{ const b=J.preso&&!Jg.pz&&ev.target.closest&&ev.target.closest('#jg-b button'); if(!b) return;
+  if(b.matches(SEGUE)||!$('#jg-b '+SEGUE.split(',').join(',#jg-b '))) solta(); },true);
+
 /* palco: fundo animado + faixa com o personagem, logo abaixo do cabeçalho do jogo */
-function palco(k){ const o=el('jogo'); if(!o) return; const c=CH[k]||CH.mente; J.k=k; J.st=0; J.mx=0;
+function palco(k){ const o=el('jogo'); if(!o) return; const c=CH[k]||CH.mente; J.k=k; J.st=0; J.mx=0; J.preso=false;
   const bg=document.createElement('div'); bg.className='jx-bg'; bg.setAttribute('aria-hidden','true'); bg.innerHTML=Array.from({length:8},()=>'<i></i>').join(''); o.insertBefore(bg,o.firstChild);
   const st=document.createElement('div'); st.id='jx-st'; st.className='jx-st'; st.setAttribute('aria-hidden','true');
   st.innerHTML=Jg.jxChar(k,'idle').replace('class="jx-ch"','class="jx-ch" id="jx-ch"')+'<div class="jx-bub" id="jx-bub"><span></span></div><div class="jx-sc" id="jx-sc" hidden></div>';
   const h=$('.jg-h',o); if(h) h.insertAdjacentElement('afterend',st); else o.appendChild(st);
   fala(pick(FR.hi),'happy',1400); vigia(); }
 /* quando o tempo aperta (item caindo na Triagem, barra baixa na Escolha certa), o personagem se preocupa */
-function vigia(){ clearInterval(J.iv); J.iv=setInterval(()=>{ const e=el('jx-ch'); if(!e){ clearInterval(J.iv); return; } if(Jg.pz) return; const m=e.dataset.m; if(m!=='idle'&&m!=='worry') return;
+function vigia(){ clearInterval(J.iv); J.iv=setInterval(()=>{ const e=el('jx-ch'); if(!e){ clearInterval(J.iv); return; } if(Jg.pz) return; if(J.preso){ if($('#jg-b '+SEGUE.split(',').join(',#jg-b '))) J.bt=true; else if(J.bt) solta(); } const m=e.dataset.m; if(m!=='idle'&&m!=='worry') return;
   const b=el('jg-tb'), w=b?parseFloat(b.style.width):NaN, u=!!$('.jg-item.urg')||(w>0&&w<28);
   if(u&&m!=='worry') fala(pick(FR.worry),'worry'); else if(!u&&m==='worry') e.dataset.m='idle'; },600); }
 
 const INI0=Jg.INI; Jg.INI=function(t,s){ try{ if(!el('jx-st')) palco(TIPO[t]||'mente'); }catch(e){ console.error(e); } return INI0.apply(this,arguments); };
 const SOM0=Jg.som; Jg.som=function(t){ try{ reage(t); }catch(e){} return SOM0.apply(this,arguments); };
+/* o Chefão usa sons próprios */
+const BOS0=Jg.bosSom; if(BOS0) Jg.bosSom=function(t){ try{ if(t==='hurt') reage('no'); else if(t==='hit') reage('ok'); }catch(e){} return BOS0.apply(this,arguments); };
 const FECHA0=Jg.fecha; Jg.fecha=function(){ clearInterval(J.iv); clearTimeout(J.mt); return FECHA0.apply(this,arguments); };
 
 /* cada tela nova do jogo ganha uma entrada animada (só nos primeiros instantes, para não repetir a cada toque) */
@@ -283,7 +291,7 @@ function confete(n){ const o=el('jogo'); if(!o||RM()) return; const w=document.c
 
 /* ---------- tela final: o personagem comemora (ou consola) ---------- */
 const FIM0=Jg.fimTela; Jg.fimTela=function(o){ const r=FIM0.apply(this,arguments); try{ fim(o); }catch(e){ console.error(e); } return r; };
-function fim(o){ const st=el('jx-st'); if(st) st.classList.add('jx-off'); clearInterval(J.iv); clearTimeout(J.mt);
+function fim(o){ J.preso=false; const st=el('jx-st'); if(st) st.classList.add('jx-off'); clearInterval(J.iv); clearTimeout(J.mt);
   const f=$('#jg-b .jg-fim'); if(!f) return; const n=(o&&o.est)||1, m=n>=3?'cheer':n===2?'happy':'think', t=n>=3?'Perfeito!':n===2?'Muito bom!':'Na próxima vai!';
   f.insertAdjacentHTML('afterbegin','<div class="jx-fc">'+Jg.jxChar(J.k,m,'big')+'<div class="jx-bub">'+t+'</div></div>');
   if(n>=2) confete(n>=3?50:26); }
@@ -292,7 +300,7 @@ function fim(o){ const st=el('jx-st'); if(st) st.classList.add('jx-off'); clearI
 const PA0=Jg.pausa; Jg.pausa=function(){ const r=PA0.apply(this,arguments); if(Jg.pz){ const o=el('jogo'); if(o){ o.classList.add('jx-pz'); const e=el('jx-ch'); if(e){ clearTimeout(J.mt); e.dataset.m='sleep'; }
     const p=$('.jg-pzi',o); if(p&&!$('.jx-ch',p)){ p.insertAdjacentHTML('afterbegin',Jg.jxChar(J.k,'sleep','big'));
       const b=p.querySelector('[data-jg="x"]'), s=document.createElement('button'); s.type='button'; s.className='jg-btn g'; s.id='jx-snd'; s.setAttribute('data-jx','snd'); s.textContent=somTxt(); if(b) p.insertBefore(s,b); else p.appendChild(s); } } } return r; };
-const RE0=Jg.retoma; Jg.retoma=function(){ const was=Jg.pz, r=RE0.apply(this,arguments); if(was){ const o=el('jogo'); if(o) o.classList.remove('jx-pz'); fala(pick(FR.volta),'happy',1400); } return r; };
+const RE0=Jg.retoma; Jg.retoma=function(){ const was=Jg.pz, r=RE0.apply(this,arguments); if(was){ const o=el('jogo'); if(o) o.classList.remove('jx-pz'); fala(pick(FR.volta),'happy',1400); if(J.preso){ const e=el('jx-ch'); if(e) e.dataset.m='sad'; } } return r; };
 const somTxt=()=>'Som: '+((Store.data.config||{}).sons===false?'desligado':'ligado');
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-jx="snd"]'); if(!b) return; const c=Store.data.config=Store.data.config||{}; c.sons=c.sons===false; Store.save(); b.textContent=somTxt(); });
 document.addEventListener('keydown',e=>{ const o=el('jogo'); if(!o) return; const k=e.key; if(k!=='Escape'&&k!=='p'&&k!=='P') return;
