@@ -570,3 +570,8 @@ B:has(>.bs-arena)>.jg-ord button{min-height:44px;margin:0;padding:6px 12px;font-
 B:has(>.bs-arena)>.jg-q{padding-top:8px;padding-bottom:8px;margin:0}
 B:has(>.bs-arena)>.jg-tx{flex:none;max-height:22dvh;overflow:auto;margin:0}}`.replace(/(^|[\n{}])B(?=[\s:>])/g,'$1'+B);
 document.head.appendChild(st); }
+
+/* pausa só com o símbolo (o nome continua no aria-label) */
+{ const st=document.createElement('style');
+st.textContent='html body #jogo #jg-pb.jg-p{font-size:0!important;gap:0!important;width:44px;min-width:44px;min-height:44px;padding:0!important;justify-content:center;align-items:center}html body #jogo #jg-pb.jg-p .jg-i{width:18px;height:18px;font-size:18px}html body #jogo #jg-pb[hidden]{display:none!important}';
+document.head.appendChild(st); }
