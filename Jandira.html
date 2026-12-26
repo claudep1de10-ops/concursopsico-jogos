@@ -76,7 +76,7 @@ background:repeating-linear-gradient(45deg,rgba(255,255,255,.018) 0 1px,transpar
 #lixo:has(i){z-index:1}
 .k{background:linear-gradient(160deg,#fffefa,#f1ede1);border-width:1px;box-shadow:0 1px 0 #fff inset,0 4px 8px rgba(0,0,0,.45)}
 .k::after{content:"";position:absolute;inset:3px;top:25px;border:1px solid var(--n);border-radius:6px;opacity:.5;pointer-events:none}
-#mao .k:nth-child(3n){rotate:.8deg}#mao .k:nth-child(3n+1){rotate:-.8deg}
+
 @media(min-width:700px) and (min-height:600px){.jog s{width:50px;height:71px}.jog div{grid-auto-columns:14px}.k::after{top:31px}}
 @media(max-height:500px) and (orientation:landscape){.jog s{width:22px;height:31px}.jog div{grid-auto-columns:5px}}
 @media(max-height:700px) and (orientation:portrait){.topo{height:46px}.topo button{min-height:40px}#campo{border-width:4px;border-radius:18px;padding:3px}.jog s{width:20px;height:28px}.jog div{grid-auto-columns:6px}.jog div::after{margin-top:3px}.mesa small{display:none}.acoes button{min-height:40px}}
@@ -92,6 +92,23 @@ background:repeating-linear-gradient(45deg,rgba(255,255,255,.018) 0 1px,transpar
 .k i{overflow:hidden;gap:3px;letter-spacing:-.01em;font-size:clamp(9px,calc(var(--w)*.115),13px)}.k i .sb{flex:none;width:1em;height:1em}
 .jog s{position:relative}html body .jog s::after{content:""!important;display:block;position:absolute;inset:0;border-radius:inherit;background:var(--verso) center/100% 100%;rotate:180deg}
 .mesa small{display:none}#lixo:not(:has(i)) span{visibility:hidden}
+/* um jogador em cada lado da mesa */
+#campo{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;gap:8px 4px}
+#rival{display:contents}
+#rival .jog{grid-area:1/1/2/4;justify-self:center}
+#campo .mesa{grid-area:2/2}
+#campo[data-n="2"] #r0,#campo[data-n="3"] #r0{grid-area:2/1;width:clamp(56px,12vw,88px)}
+#campo[data-n="2"] #r1,#campo[data-n="3"] #r2{grid-area:2/3;width:clamp(56px,12vw,88px)}
+#campo[data-n="3"] #r1{grid-area:1/1/2/4}
+#campo[data-n="2"] .jog div,#campo[data-n="3"] #r0 div,#campo[data-n="3"] #r2 div{grid-auto-flow:row;grid-auto-rows:6px;align-items:center;padding:14px 0}
+#campo[data-n="2"] .jog s,#campo[data-n="3"] #r0 s,#campo[data-n="3"] #r2 s{grid-area:auto;grid-column:1;rotate:90deg;translate:0;transform-origin:50% 50%}
+/* símbolo de cada verso aponta para o meio; leques mais abertos e longe do monte */
+#campo[data-n]{row-gap:36px}
+#campo[data-n] .jog div{grid-auto-columns:22px}
+#campo[data-n="2"] .jog div,#campo[data-n="3"] #r0 div,#campo[data-n="3"] #r2 div{grid-auto-rows:12px}
+#campo[data-n="2"] #r0 s,#campo[data-n="3"] #r0 s{rotate:-90deg}
+@media(orientation:landscape){#campo[data-n]{row-gap:28px}#campo[data-n="2"] .jog div,#campo[data-n="3"] #r0 div,#campo[data-n="3"] #r2 div{grid-auto-rows:8px}}
+.k span{flex-direction:column;gap:4px}.k .emo{flex:none;font-weight:400;font-size:clamp(14px,calc(var(--w)*.2),26px);line-height:1.1}
 </style></head><body>
 <div id="inicio"><div class="ini">
 <header class="ini-marca"><img class="ic-jg" src="ic-jandira.webp" alt="" width="96" height="96">
@@ -165,6 +182,7 @@ const sobra=h=>h.length==9?(fecha(h)?-2:-1):h.findIndex((_,i)=>fecha(h.filter((_
 const bate=h=>sobra(h)!=-1;
 let S;
 const E=['🐀','👶','🔔','🛋️','🌓','🍼','🧸','🪞','💭','🌱','🪑','🧭','🎭','🛡️','🔍','🔤','🧩','🔬','🧱','🪜','🏃','🫂','⏳','👀','👥','🗺️'];
+const emo=c=>sim(c)?`<b class="emo">${sim(c).trim()}</b>`:'';
 const sim=c=>typeof document!='undefined'&&document.getElementById('apr').checked?E[c.f]+' ':'';
 function nova(n,np=1){if(np>1)n=Math.max(n,16);const p=mix(mix([...D.keys()]).slice(0,n).flatMap(f=>[0,1,2,3].map(t=>({f,t}))));
 S={p,eu:p.splice(0,9).sort((a,b)=>a.t-b.t),pcs:Array.from({length:np},()=>p.splice(0,9)),x:[],sel:null,fim:0,dicas:3,vistas:[],log:[],msg:'Sua vez: compre uma carta.'}}
@@ -182,7 +200,7 @@ const sb=x=>x.replace(/[●▲■✦]/g,g=>'<svg class="sb" viewBox="0 0 12 12" 
 const fora=new Set();
 function melhor(h,cat){if(h.length<3)return[];const[a,...r]=h;let m=melhor(r,cat);for(let i=0;i<r.length;i++)for(let j=i+1;j<r.length;j++){const g=[a,r[i],r[j]];if(!jogo(g)||(!fam(g)&&!cat))continue;const q=[g,...melhor(r.filter((_,k)=>k!==i&&k!==j),fam(g)?cat:0)];if(q.length>m.length)m=q}return m}
 const melhorLivre=h=>{let n=0;const t=(x,q)=>{if(q>n)n=q;if(x.length<3)return;const[a,...r]=x;t(r,q);for(let i=0;i<r.length;i++)for(let j=i+1;j<r.length;j++)if(jogo([a,r[i],r[j]]))t(r.filter((_,k)=>k!==i&&k!==j),q+1)};t(h,0);return n};
-const carta=(c,i)=>`<button class="k${S.sel===i?' s':''}${fora.has(c)?' fora':''}" data-i="${i}" style="--n:${T[c.t][1]};--o:${(i%5)*25}%"><i>${sim(c)}${sb(T[c.t][0])}</i><span><u>${txt(c)}</u></span><em>${T[c.t][0]}</em></button>`;
+const carta=(c,i)=>`<button class="k${S.sel===i?' s':''}${fora.has(c)?' fora':''}" data-i="${i}" style="--n:${T[c.t][1]};--o:${(i%5)*25}%"><i>${sb(T[c.t][0])}</i><span><u>${txt(c)}</u>${emo(c)}</span><em>${T[c.t][0]}</em></button>`;
 const costas=()=>Object.assign(document.createElement('div'),{className:'costas'});
 const face=h=>{const d=document.createElement('div');d.innerHTML=h;return d.firstChild};
 function voa(a,b,el,some){const A=a.getBoundingClientRect?a.getBoundingClientRect():a,B=b.getBoundingClientRect();
@@ -190,10 +208,10 @@ el.classList.add('v');el.classList.remove('s','d');el.removeAttribute('id');el.d
 Object.assign(el.style,{left:'0',top:'0',width:w+'px',height:h+'px',transform:''});document.body.append(el);ajustaTextos(el.querySelectorAll('u'));if(some)some.style.visibility='hidden';
 const pos=r=>`translate(${r.left+r.width/2-w/2}px,${r.top+r.height/2-h/2}px)`;
 return el.animate([{transform:pos(A)},{transform:pos(B)}],{duration:380,easing:'ease-in-out',fill:'forwards'}).finished.catch(()=>{}).then(()=>{el.remove();if(some)some.style.visibility=''})}
-function encaixa(){const W=Math.min(innerWidth,920)-24,H=innerHeight,deit=H<=500&&innerWidth>H,cols=deit||innerWidth>=700?5:4;
+function encaixa(){const W=Math.min(innerWidth,920)-24,H=innerHeight,deit=H<=500&&innerWidth>H,cols=5;
 const porLarg=((deit?W*.62:W)-(cols-1)*6)/cols,porAlt=deit?Math.min(96,(H-44-16)/2/1.55):(H-(innerWidth>=700?400:370))/((Math.ceil(10/cols)+1)*1.55);
 const w=Math.floor(Math.min(porLarg,Math.max(82,porAlt),136));document.documentElement.style.setProperty('--w',w+'px');$('mao').style.setProperty('--cols',cols)}
-function ajustaTextos(l){l.forEach(u=>{u.style.fontSize='';const b=u.parentNode;if(!b.clientHeight)return;u.style.hyphens='';const M=parseFloat(getComputedStyle(u).fontSize),nao=()=>u.offsetHeight>b.clientHeight-4||u.scrollWidth>u.clientWidth;let f=M;while(f>11&&nao())u.style.fontSize=(f-=.5)+'px';if(nao()){u.style.hyphens='auto';u.style.fontSize=(f=M)+'px';while(f>8&&nao())u.style.fontSize=(f-=.5)+'px'}})}
+function ajustaTextos(l){l.forEach(u=>{u.style.fontSize='';const b=u.parentNode;if(!b.clientHeight)return;u.style.hyphens='';const M=parseFloat(getComputedStyle(u).fontSize),nao=()=>u.offsetHeight>b.clientHeight-4-(u.nextElementSibling?u.nextElementSibling.offsetHeight+4:0)||u.scrollWidth>u.clientWidth;let f=M;while(f>11&&nao())u.style.fontSize=(f-=.5)+'px';if(nao()){u.style.hyphens='auto';u.style.fontSize=(f=M)+'px';while(f>8&&nao())u.style.fontSize=(f-=.5)+'px'}})}
 function ajusta(){encaixa();ajustaTextos(document.querySelectorAll('.k u'))}
 addEventListener('resize',ajusta);
 document.fonts&&document.fonts.ready.then(ajusta);
@@ -207,7 +225,7 @@ function ver(){guarda();const dez=S.eu.length>9,t=S.x[S.x.length-1];
 if(!P){$('mao').innerHTML=S.eu.map(carta).join('')}
 $('msg').textContent=S.fim==1?'Você bateu! Confira suas famílias no gabarito.':S.fim==2?nome(S.quem)+' bateu.':S.msg;
 $('monte').disabled=dez||!!S.fim||!!S.pensa;$('lixo').disabled=!!S.fim||!!S.pensa||(dez?S.sel===null:!t);
-$('lixo').style.setProperty('--n',t?T[t.t][1]:'#555');$('lixo').innerHTML=t?`<i>${sim(t)}${sb(T[t.t][0])}</i><span><u>${txt(t)}</u></span><em>${T[t.t][0]}</em>`:'<span>Descarte</span>';
+$('lixo').style.setProperty('--n',t?T[t.t][1]:'#555');$('lixo').innerHTML=t?`<i>${sb(T[t.t][0])}</i><span><u>${txt(t)}</u>${emo(t)}</span><em>${T[t.t][0]}</em>`:'<span>Descarte</span>';
 $('sob').innerHTML=S.x.slice(-7,-1).map(c=>`<i style="--c:${T[c.t][1]};rotate:${(c.f*7+c.t*5)%19-9}deg"></i>`).join('');
 $('msg').classList.toggle('vez',!S.fim&&!S.pensa);$('msg').classList.toggle('longa',$('msg').textContent.length>70);
 $('log').hidden=!S.log.length;$('log').innerHTML=S.log.slice(0,1).map(l=>`<div>${sb(l)}</div>`).join('');
@@ -252,7 +270,7 @@ if(!$('inicio').hidden||!$('pausa').hidden||!$('conf').hidden){espera=joga;retur
 const velho=$('lixo').cloneNode(true);pcJoga(i);const l=g.msg.includes('pegou'),r=$('r'+i);
 voa($(l?'lixo':'monte'),r,l?velho:costas()).then(()=>g!==S||g.fim?0:voa(r,$('lixo'),face(carta(g.x[g.x.length-1],-1)),$('lixo'))).then(()=>{if(g!==S)return;if(g.fim){g.pensa=0;marca(-1);ver()}else vez(g,i+1)})};
 setTimeout(joga,g.pcs.length>1?450+Math.random()*300:800+Math.random()*500)}
-function mesa(){const n=S.pcs.length;$('rival').classList.toggle('tres',n>1);$('campo').classList.toggle('quatro',n>1);$('rival').innerHTML=S.pcs.map((_,i)=>`<div class="jog" id="r${i}"><b>${nome(i)}</b><div>${'<s></s>'.repeat(9)}</div></div>`).join('')}
+function mesa(){const n=S.pcs.length;$('rival').classList.toggle('tres',n>1);$('campo').classList.toggle('quatro',n>1);$('campo').dataset.n=n;$('rival').innerHTML=S.pcs.map((_,i)=>`<div class="jog" id="r${i}"><b>${nome(i)}</b><div>${'<s></s>'.repeat(9)}</div></div>`).join('')}
 $('bater').onclick=()=>{fora.clear();if(!bate(S.eu)){const G=melhor(S.eu,1),usadas=new Set(G.flat());S.eu.forEach(c=>usadas.has(c)||fora.add(c));
 S.msg=`Ainda não fecha: ${G.length} de 3 jogos prontos. As cartas marcadas em rosa não entraram em nenhum jogo.`+(melhorLivre(S.eu)>G.length?' Só vale um jogo por categoria; os outros precisam ser da mesma teoria.':'');S.sel=null;ver();return}
 const k=sobra(S.eu);if(k>=0){const d=S.eu.splice(k,1)[0];S.x.push(d);anota('Você','descartou',d)}S.sel=null;S.fim=1;ver()};
