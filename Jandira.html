@@ -76,10 +76,9 @@ button:not(.k):not(#monte):not(:disabled):active{transform:scale(.97)}
 .k em{bottom:5px;color:var(--n);transform:rotate(180deg);font-size:10px}
 .k span{display:flex;align-items:center;justify-content:center;width:100%;height:100%;overflow:hidden}
 .k u{display:block;width:100%;text-decoration:none;overflow-wrap:break-word;hyphens:auto}
-#lixo:not(:has(i)){background:rgba(6,35,27,.35);color:#cfeee1;border:2px dashed rgba(255,255,255,.35);box-shadow:none}
+#lixo:not(:has(i)){background:rgba(6,35,27,.35);color:#cfeee1;border:1px solid rgba(255,255,255,.28);box-shadow:none}
 #lixo:not(:has(i))::before{content:none}
-#lixo:not(:disabled){box-shadow:0 0 0 3px var(--lime)}
-#campo .mesa #lixo.adv{outline:3px dashed #e9e5ff;outline-offset:5px}
+#lixo:not(:disabled){box-shadow:0 0 0 2px var(--lime)}
 
 /* ---------- aviso e última jogada ---------- */
 .m{display:flex;align-items:center;justify-content:center;min-height:46px;margin:10px 0 0;padding:8px 14px;border-radius:var(--r2);border:1px solid var(--line);background:var(--sup);font-weight:700;font-size:14px;line-height:1.3}
@@ -243,7 +242,6 @@ body{font-size:16px}
 .m.vez{border-color:var(--lime);box-shadow:inset 0 0 0 1px var(--lime)}
 #campo .rival s:first-child{margin-left:0}
 #campo.quatro #r0 b::after,#campo.quatro #r2 b::after{content:none}
-.pilha-l small{white-space:nowrap}
 @media(min-width:900px) and (min-height:600px) and (orientation:landscape){
 #jogo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;align-items:start}
 #campo{min-height:min(68vh,600px);justify-content:center;gap:32px}
@@ -265,6 +263,18 @@ body{font-size:16px}
 .rival s,.costas,#campo .mesa #monte{border:0;background:var(--verso) center/100% 100% no-repeat;border-radius:9%/6%}
 .rival s::after,.costas::after,#monte::after,#campo.quatro #r0 s::after,#campo.quatro #r2 s::after{content:none}
 #campo.quatro #r0 s,#campo.quatro #r2 s{background-image:var(--verso-deitado);border-radius:6%/9%}
+/* frente das cartas: mesma moldura, filete e Ψ do verso */
+.k{background:radial-gradient(120% 80% at 50% 45%,#fff 40%,#efebfc);border:3px solid #e9e5ff;box-shadow:0 0 0 1px #43309e,0 3px 7px rgba(4,2,16,.4)}
+.k::before{inset:1px;border:1.5px solid var(--n);border-radius:7px;box-shadow:none}
+.k i{top:1px;left:1px;right:1px;border-radius:7px 7px 0 0;border-bottom:2px solid #d4f35a}
+.k em{display:flex;align-items:center;justify-content:center;gap:5px;left:9px;right:9px;bottom:4px;transform:none;font-size:0!important;line-height:1}
+.k em::before,.k em::after{content:"";flex:1;max-width:22px;height:1px;background:var(--n);opacity:.45}
+.k em{--psi:12px}
+.k em{text-indent:0}
+#mao.mini .k em{display:none}
+#mao.mini .k{padding:19px 0 2px}
+.k em{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ctext x='10' y='16' font-size='18' font-weight='700' text-anchor='middle' font-family='serif' fill='%2343309e'%3E%CE%A8%3C/text%3E%3C/svg%3E") center/12px 12px no-repeat;height:12px;gap:18px}
+.sb{width:.9em;height:.9em;fill:currentColor;vertical-align:-.06em}
 </style></head><body>
 <div id="inicio"><div class="ini">
 <header class="ini-marca"><img class="ic-jg" src="ic-jandira.webp" alt="" width="96" height="96">
@@ -325,7 +335,7 @@ Erik Erikson|Teoria psicossocial|Oito estágios, cada um com uma crise|O desenvo
 Albert Bandura|Teoria Social Cognitiva|Autoeficácia|A agência humana no determinismo recíproco
 Pichon-Rivière|Teoria dos grupos operativos|ECRO: esquema conceitual, referencial e operativo|O grupo centrado em uma tarefa
 Kurt Lewin|Teoria de campo|C = f(P, A): comportamento é função de pessoa e ambiente|O espaço vital`.split('\n').map(l=>l.split('|'));
-const T=[['● Autor','#4a35c9'],['▲ Abordagem','#c9365a'],['■ Definição','#a85d0c'],['✦ Objeto','#1c7f55']];
+const T=[['● Autor','#5b32c4'],['▲ Abordagem','#a3248f'],['■ Definição','#1d5c9e'],['✦ Objeto','#14744f']];
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const cont=h=>h.reduce((o,c)=>(o[c.f]=(o[c.f]||0)+1,o),{});
 const jogo=a=>a.every(c=>c.f===a[0].f)||a.every(c=>c.t===a[0].t);
@@ -347,7 +357,9 @@ const anota=(quem,verbo,c)=>S.log.unshift(`${quem} ${verbo} ${T[c.t][0]}: ${D[c.
 const nome=i=>['Freudinha','Pavlito','Piagito'][i];
 if(typeof document!='undefined'){
 const $=i=>document.getElementById(i),txt=c=>D[c.f][c.t];
-const carta=(c,i)=>`<button class="k${S.sel===i?' s':''}" data-i="${i}" style="--n:${T[c.t][1]};--o:${(i%5)*25}%"><i>${sim(c)}${T[c.t][0]}</i><span><u>${txt(c)}</u></span><em>${T[c.t][0]}</em></button>`;
+const FORMA={'●':'<circle cx="6" cy="6" r="5.2"/>','▲':'<path d="M6 .8 11.8 11H.2z"/>','■':'<rect x="1.3" y="1.3" width="9.4" height="9.4"/>','✦':'<path d="M6 0Q7.7 4.3 12 6Q7.7 7.7 6 12Q4.3 7.7 0 6Q4.3 4.3 6 0z"/>'};
+const sb=x=>x.replace(/[●▲■✦]/g,g=>'<svg class="sb" viewBox="0 0 12 12" aria-hidden="true">'+FORMA[g]+'</svg>');
+const carta=(c,i)=>`<button class="k${S.sel===i?' s':''}" data-i="${i}" style="--n:${T[c.t][1]};--o:${(i%5)*25}%"><i>${sim(c)}${sb(T[c.t][0])}</i><span><u>${txt(c)}</u></span><em>${T[c.t][0]}</em></button>`;
 const costas=()=>Object.assign(document.createElement('div'),{className:'costas'});
 const face=h=>{const d=document.createElement('div');d.innerHTML=h;return d.firstChild};
 function voa(a,b,el,some){const A=a.getBoundingClientRect?a.getBoundingClientRect():a,B=b.getBoundingClientRect();
@@ -380,19 +392,16 @@ function ver(){guarda();const dez=S.eu.length>9,t=S.x[S.x.length-1];
 if(!P){$('mao').innerHTML=S.eu.map(carta).join('')}
 $('msg').textContent=S.fim==1?'Você bateu! Confira suas famílias no gabarito.':S.fim==2?nome(S.quem)+' bateu.':S.msg;
 $('monte').disabled=dez||!!S.fim||!!S.pensa;$('lixo').disabled=!!S.fim||!!S.pensa||(dez?S.sel===null:!t);
-$('lixo').style.setProperty('--n',t?T[t.t][1]:'#555');$('lixo').innerHTML=t?`<i>${sim(t)}${T[t.t][0]}</i><span><u>${txt(t)}</u></span><em>${T[t.t][0]}</em>`:'<span>Descarte</span>';
+$('lixo').style.setProperty('--n',t?T[t.t][1]:'#555');$('lixo').innerHTML=t?`<i>${sim(t)}${sb(T[t.t][0])}</i><span><u>${txt(t)}</u></span><em>${T[t.t][0]}</em>`:'<span>Descarte</span>';
 $('sob').innerHTML=S.x.slice(-7,-1).map(c=>`<i style="--c:${T[c.t][1]};rotate:${(c.f*7+c.t*5)%19-9}deg"></i>`).join('');
 $('msg').classList.toggle('vez',!S.fim&&!S.pensa);
-const quem=t&&(S.log.find(l=>l.endsWith(`descartou ${T[t.t][0]}: ${D[t.f][t.t]}`))||'').split(' ')[0];
-$('lixo').classList.toggle('adv',!!quem&&quem!=='Você');$('lixo').title=quem?'Descartada por '+quem:'';
-document.querySelector('.pilha-l small').textContent=quem?(quem==='Você'?'Sua carta':'De '+quem):'Descarte';
-$('log').hidden=!S.log.length;$('log').innerHTML=S.log.slice(0,1).map(l=>`<div>${l}</div>`).join('');
+$('log').hidden=!S.log.length;$('log').innerHTML=S.log.slice(0,1).map(l=>`<div>${sb(l)}</div>`).join('');
 $('bater').disabled=!!S.fim||!bate(S.eu);$('dica').textContent=`Dica (${S.dicas})`;$('dica').disabled=S.sel===null||!!S.fim||(!S.dicas&&!S.vistas.includes(S.eu[S.sel].f));ajusta();if(!S.fim)$('fim').hidden=true;else if(S.fim<3&&!S.viu){S.viu=1;registra(S.fim==1?'Você':nome(S.quem));festa()}}
 function festa(){const eu=S.fim==1;let h=eu?S.eu:S.pcs[S.quem],de;
 if(!eu){const k=sobra(h);if(k>=0)h=h.filter((_,i)=>i!==k)}
 de=eu?[...$('mao').children].map(c=>c.getBoundingClientRect()):h.map(()=>$('r'+S.quem).getBoundingClientRect());
 const G=grupos(h),ordem=G.flat();
-$('fim').innerHTML=`<h1>${eu?'Você bateu!':nome(S.quem)+' bateu'}</h1>`+G.map(g=>{return`<h2>${fam(g)?'Família: '+D[g[0].f][0]:'Categoria: '+T[g[0].t][0]}</h2><div class="jg">${g.map(c=>carta(c,-1)).join('')}</div>`}).join('')+`<div class="fams"><h2>Para aprender: as famílias dessa mão</h2>${[...new Set(ordem.map(c=>c.f))].map(f=>`<p><b>${D[f][0]}</b><br>Abordagem: ${D[f][1]}<br>Definição: ${D[f][2]}<br>Objeto: ${D[f][3]}</p>`).join('')}</div>`+tabela()+'<p><button id="fecha">Fechar</button></p>';
+$('fim').innerHTML=`<h1>${eu?'Você bateu!':nome(S.quem)+' bateu'}</h1>`+G.map(g=>{return`<h2>${fam(g)?'Família: '+D[g[0].f][0]:'Categoria: '+sb(T[g[0].t][0])}</h2><div class="jg">${g.map(c=>carta(c,-1)).join('')}</div>`}).join('')+`<div class="fams"><h2>Para aprender: as famílias dessa mão</h2>${[...new Set(ordem.map(c=>c.f))].map(f=>`<p><b>${D[f][0]}</b><br>Abordagem: ${D[f][1]}<br>Definição: ${D[f][2]}<br>Objeto: ${D[f][3]}</p>`).join('')}</div>`+tabela()+'<p><button id="fecha">Fechar</button></p>';
 $('fim').hidden=false;$('fim').scrollTop=0;ajusta();$('fecha').onclick=()=>{$('fim').hidden=true};
 $('fim').querySelectorAll('.k').forEach((el,i)=>{const A=de[h.indexOf(ordem[i])],B=el.getBoundingClientRect();
 el.animate([{transform:`translate(${A.left+A.width/2-B.left-B.width/2}px,${A.top+A.height/2-B.top-B.height/2}px) scale(.8)`},{transform:'none'}],{duration:700,delay:i*90,easing:'ease-out',fill:'backwards'});
