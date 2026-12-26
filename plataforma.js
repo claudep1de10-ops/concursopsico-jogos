@@ -14,6 +14,8 @@ const CATS=[['Cartas e raciocínio',['jandira','mem','tri','ord','qua']],['Palav
 const TOTAL=CATS.reduce((n,c)=>n+c[1].length,0);
 const icone=t=>'<img class="gi ar-ic" src="ic-'+t+'.webp" alt="" width="92" height="92">';
 const nome=t=>t==='jandira'?'Jandira':Jg.NOME[t];
+/* o Quebra-cabeça só aparece quando há quadro preenchido */
+const visivel=t=>t!=='qua'||((Jg.quaSets&&Jg.quaSets())||[]).length>0;
 const tile=t=>{ const dentro=icone(t)+'<small>'+E(nome(t))+'</small>';
   return t==='jandira'?'<a class="ar-tl" href="Jandira.html">'+dentro+'</a>':'<button type="button" class="ar-tl" data-ar="jogo:'+t+'">'+dentro+'</button>'; };
 const titulo=(t,x)=>'<h3 class="ar-h">'+t+(x?'<span>'+x+'</span>':'')+'</h3>';
@@ -45,7 +47,7 @@ Screens.jogos.jogos=function(){
     return {body:'<button type="button" class="ar-tr ar-volta" data-ar="jogo:">← Todos os jogos</button><div class="ar-cab">'+icone(t)+'<div><h2>'+E(nome(t))+'</h2><p>Escolha um tema</p></div></div>'+
       (L.length?'<ul class="jg-l">'+L.map(s=>Jg.jrow(t,s,fav)).join('')+'</ul>':'<p class="sub">Ainda não há temas disponíveis para este jogo.'+(t==='qua'?' O Quebra-cabeça usa os seus quadros, preenchidos no site de Estudos.':'')+'</p>')}; }
   const seg='<div class="ar-seg">'+[['jogo','Por jogo'],['assunto','Por assunto']].map(o=>'<button type="button" data-ar="modo:'+o[0]+'" aria-pressed="'+(modo===o[0])+'">'+o[1]+'</button>').join('')+'</div>';
-  return {body:seg+(modo==='assunto'?porAssunto():CATS.map(c=>titulo(c[0],c[1].length+' jogos')+'<div class="ar-gr">'+c[1].map(tile).join('')+'</div>').join('')+'<p class="ar-pe">'+TOTAL+' jogos</p>')};
+  return {body:seg+(modo==='assunto'?porAssunto():CATS.map(c=>titulo(c[0],c[1].filter(visivel).length+' jogos')+'<div class="ar-gr">'+c[1].filter(visivel).map(tile).join('')+'</div>').join('')+'<p class="ar-pe">'+CATS.reduce((n,c)=>n+c[1].filter(visivel).length,0)+' jogos</p>')};
 };
 
 const placar=Screens.jogos.placar;

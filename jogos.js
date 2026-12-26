@@ -970,3 +970,26 @@ function liga(g){ const O={capture:true,passive:false}; let d=null;
   const L=['pointerdown','pointermove','pointerup','touchstart','touchmove','touchend']; g.off=()=>L.forEach(t=>window.removeEventListener(t,h,O)); L.forEach(t=>window.addEventListener(t,h,O)); }
 window.addEventListener('blur',()=>{ const g=Jg.g; if(g&&g.tipo==='cor') Jg.pausa(); });
 })();
+
+/* Escolha certa: tela modelo (pergunta no centro, respostas embaixo, em pé e deitado) */
+(function(){ const J='#jogo:has(#jg-tb)', s=document.createElement('style');
+s.textContent=`
+${J}{display:flex!important;flex-direction:column}
+${J} .jx-bg,${J} #jx-st{display:none!important}
+${J} #jg-b{flex:1 0 auto;display:flex;flex-direction:column;gap:14px;width:100%;max-width:760px;margin:0 auto;box-sizing:border-box;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+${J} .jg-hud{background:none;border:0;box-shadow:none;justify-content:center}
+${J} .jg-eq{flex:1;display:flex;flex-direction:column;justify-content:center;margin:0}
+${J} .jg-eq p{font-size:clamp(19px,3.4vmin,30px);line-height:1.35;text-align:center}
+${J} .jg-esc{margin:0}
+${J} .jg-oi{min-height:clamp(60px,9vh,96px);font-size:clamp(16px,2.6vmin,22px);width:100%}
+${J} .jg-dica:empty{display:none}
+${J} .jg-eq p{flex:1;display:flex;align-items:center;justify-content:center;margin:0;font-size:clamp(22px,5vmin,40px)!important}
+${J} .jg-tb{flex:none;margin:0}
+@media(max-width:500px){${J} .jg-h h2{font-size:17px}}
+@media(orientation:landscape){
+${J} #jg-b{max-width:1150px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto;column-gap:20px}
+${J} .jg-hud,${J} .jg-dica{grid-column:1/-1}
+${J} .jg-eq{grid-column:1;grid-row:2;min-height:0}
+${J} .jg-esc{grid-column:2;grid-row:2;align-self:center}
+}`;
+document.head.appendChild(s); })();
