@@ -8,17 +8,17 @@
  "theme_color": "#FDFDF9",
  "icons": [
   {
-   "src": "../concursopsico/icon-192.png",
+   "src": "jogos-192.png",
    "sizes": "192x192",
    "type": "image/png"
   },
   {
-   "src": "../concursopsico/icon-512.png",
+   "src": "jogos-512.png",
    "sizes": "512x512",
    "type": "image/png"
   },
   {
-   "src": "../concursopsico/icon-maskable-512.png",
+   "src": "jogos-maskable-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
