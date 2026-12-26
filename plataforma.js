@@ -552,3 +552,21 @@ B:has(>.jg-tx)>.bs-arena{display:none}
 B>.jg-tx{grid-area:2/1/3/2!important;box-sizing:border-box;max-height:calc(100dvh - 390px);overflow:auto;margin:0}
 B>.jg-ord button{font-size:13px!important}}`.replace(/(^|[\n{}])B(?=[\s:>])/g,'$1'+B);
 document.head.appendChild(st); }
+
+/* Quem sou eu e Deslize: aviso logo abaixo do placar. Chefão em pé compacto */
+{ const st=document.createElement('style'), B='html body #jogo.ar-mem #jg-b';
+st.textContent=`
+B>:is(.qs-pe,.ds-pe){display:contents!important}
+B>:is(.qs-pe,.ds-pe)>#jg-m.jg-dica{order:-2}
+B>:is(.qs-pe,.ds-pe)>:is(.jg-ord,.ds-bt){margin-top:auto}
+@media(orientation:portrait){
+B:has(>.bs-arena){gap:8px!important}
+B>.bs-arena{flex:none;padding:8px 12px}
+B>.bs-arena :is(.bs-say,.bs-boss){margin:0}
+B>.bs-arena .bs-say{display:none}
+B>.bs-arena .bs-svg{width:min(120px,10dvh)!important}
+B:has(>.bs-arena)>.jg-ord{display:flex!important;flex-direction:column;gap:6px;margin:0}
+B:has(>.bs-arena)>.jg-ord button{min-height:44px;margin:0;padding:6px 12px;font-size:13px!important;line-height:1.3}
+B:has(>.bs-arena)>.jg-q{padding-top:8px;padding-bottom:8px;margin:0}
+B:has(>.bs-arena)>.jg-tx{flex:none;max-height:22dvh;overflow:auto;margin:0}}`.replace(/(^|[\n{}])B(?=[\s:>])/g,'$1'+B);
+document.head.appendChild(st); }
