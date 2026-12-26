@@ -132,6 +132,15 @@ Jg.jxChar=function(k,m,cls){ const c=['mente','bolt','aqua','pipo','lila'].inclu
   const img=(e)=>'<img class="ar-mc '+(e?'ar-'+e:'ar-normal')+'" src="m-'+c+(e?'-'+e:'')+'.webp" alt="">';
   return '<span class="jx-ch'+(cls?' '+cls:'')+'"'+(AR_EXP.includes(c)?' data-exp':'')+' data-m="'+(m||'idle')+'">'+img('')+(AR_EXP.includes(c)?['feliz','triste','preocupado'].map(img).join(''):'')+'</span>'; };
 Jg.bosSvg=function(){ return '<span class="bs-svg ar-bs" aria-hidden="true">'+['1','2','3','v'].map(f=>'<img class="f'+f+'" src="chefao-'+f+'.webp" alt="">').join('')+'</span>'; };
+/* Construa o SUS: a cidade com os prédios em imagem (obra ainda não erguida continua tracejada, com o número) */
+Jg.susSvg=function(novo){ const s=Jg.susCid(), N=Jg.SUS_N, H=118; let g='';
+  const txt=(x,y,t,extra)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor"'+(extra||'')+'>'+t+'</text>';
+  for(let r=0;r<3;r++) g+='<text x="6" y="'+(r*H+13)+'" font-size="10" font-weight="700" letter-spacing=".9" fill="currentColor" opacity=".85">'+Jg.SUS_FAIXAS[r].toUpperCase()+'</text>';
+  for(let i=0;i<N;i++){ const cx=(i%4)*90+45, y0=Math.floor(i/4)*H, o=s.p[i], d=Jg.SUS_OB[o||Jg.SUS_PLANO[i]], prox=i===s.p.length;
+    if(o) g+='<g'+(novo&&i===s.p.length-1?' class="su-new"':'')+'><image href="sus-'+o+'.webp" x="'+(cx-43)+'" y="'+(y0+16)+'" width="86" height="86"/></g>'+txt(cx,y0+113,d[3]);
+    else g+='<g'+(prox?' class="su-next"':'')+'><rect x="'+(cx-32)+'" y="'+(y0+55)+'" width="64" height="44" rx="10" fill="none" stroke="'+(prox?'#D4F25A':'currentColor')+'" stroke-width="2" stroke-dasharray="5 4" opacity="'+(prox?1:.35)+'"/>'+txt(cx,y0+82,i+1,' opacity="'+(prox?1:.75)+'"')+'</g>'+txt(cx,y0+113,d[3],' opacity="'+(prox?1:.75)+'"'); }
+  return '<svg class="su-city" viewBox="0 0 360 '+(H*3)+'" role="img" aria-label="Cidade com '+s.p.length+' de '+N+' obras">'+g+'</svg>'; };
+
 const cssP=document.createElement('style'); cssP.textContent=`
 .jx-ch .ar-mc{display:block;width:100%;height:100%;object-fit:contain;transform-origin:50% 100%;animation:arBoia 2.6s ease-in-out infinite}
 .jx-ch .ar-feliz,.jx-ch .ar-triste,.jx-ch .ar-preocupado{display:none}
@@ -152,9 +161,7 @@ const cssP=document.createElement('style'); cssP.textContent=`
 .ar-bs img{display:none;width:100%;height:100%;object-fit:contain}.ar-bs .f1{display:block}
 [data-f="2"] .ar-bs .f1,[data-f="3"] .ar-bs .f1,[data-f="v"] .ar-bs .f1{display:none}
 [data-f="2"] .ar-bs .f2,[data-f="3"] .ar-bs .f3,[data-f="v"] .ar-bs .fv{display:block}
-html body #jogo .jg-mm .jg-f{background:url(m-mente.webp) center 18%/auto 62% no-repeat,linear-gradient(135deg,#2A2158,#4A35D0)}
-/* a palavra fica embaixo do mascote, sem cobrir o rosto */
-html body #jogo .jg-mm .jg-c:not(.d) .jg-f{align-content:end;align-items:end;padding-bottom:7%}
+html body #jogo .jg-mm .jg-f{background:linear-gradient(135deg,#2A2158,#4A35D0)}
 html body #jogo .jg-mm .jg-f svg{display:none}
 html body #nv-ship svg{display:none}
 html body #nv-ship::after{content:"";position:absolute;left:0;top:-10px;width:56px;height:76px;background:url(nave.webp) center/contain no-repeat;animation:arBoia 1.2s ease-in-out infinite}
