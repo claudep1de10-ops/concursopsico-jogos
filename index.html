@@ -46,6 +46,7 @@ Pos.gravar=(function(f){ return function(){ let a=null; try{ a=localStorage.getI
 App.render=(function(f){ return function(){ if(!App.tabDef()){ if(S.tab==='hoje') S.tab='jogos'; else { Store.flush(); location.href='../concursopsico/#'+S.tab+'/'+(S.sub[S.tab]||''); return; } } return f.apply(this,arguments); }; })(App.render);</script>
 <script src="../concursopsico/leis.js"></script>
 <script src="jogos-base.js"></script>
+<script src="memoria.js"></script>
 <script src="jogos.js"></script>
 <script src="../concursopsico/perfil.js"></script>
 <script src="../concursopsico/motion.js"></script>
