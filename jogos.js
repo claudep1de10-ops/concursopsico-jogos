@@ -407,7 +407,6 @@ const NVI={vida:{g:1,v:'<path d="M24 41C10 32 6 25 6 18a9.5 9.5 0 0118-4 9.5 9.5
   star:{g:1,v:'<path d="M24 5l5.4 11.4 12.4 1.6-9.1 8.6 2.3 12.4L24 32.9 13 39l2.3-12.4-9.1-8.6 12.4-1.6z" fill="#FFC857" stroke="#E39A1C" stroke-width="2" stroke-linejoin="round"/>'},
   bomba:{g:0,v:'<circle cx="22" cy="28" r="13" fill="#2B2B38"/><path d="M30 17l5-5" stroke="#8A6A3A" stroke-width="3" stroke-linecap="round"/><circle cx="37" cy="10" r="3.5" fill="#FF9F1C"/><circle cx="17" cy="23" r="3" fill="#fff" opacity=".35"/>'},
   zero:{g:0,v:'<rect x="6" y="9" width="36" height="30" rx="4" fill="#FFE3E3" stroke="#D63B3B" stroke-width="2.5"/><text x="24" y="32" text-anchor="middle" font-size="22" font-weight="800" font-family="system-ui,sans-serif" fill="#B42323">0</text>'}};
-const NVM={2:'Nível 2: três alternativas e itens. Bom: botão CERTO. Ruim: botão ERRADO.',3:'Nível 3: três colunas, quatro alternativas e mais itens.',4:'Nível 4: mais rápido.'};
 const DEP=/\b(texto|trecho|par[aá]grafo|figura|tira|charge|tirinha|cartum|gr[aá]fico|tabela|imagem|abaixo|acima|destacad[oa]s?|sublinhad[oa]s?|colchetes)\b/i,
   REF=/(anteriores|nenhuma das|todas as alternativas|alternativas? [a-e]\b)|^(?:[IVX]+(?:,| e)?\s*)+(?:apenas)?\.?$/i;
 
@@ -447,18 +446,16 @@ Jg.navIni=function(s){ const base=Jg.navRod(s.itens(),RODADA);
   try{ if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); }catch(e){}
   const fila=base.map(it=>Object.assign({},it));
   const g=Jg.g={tipo:'nav',s:s,fila:fila,i:0,vidas:3,ac:0,seq:0,mseq:0,err:[],bn:0,pend:0,lone:false,gotC:false,lv:1,antes:Jg.nivel(),fase:'cd',cards:[],bul:[],spawn:[],lastC:null,lastCol:[null,null],nextCol:0,cols:2,
-    espera:0,vel:60,cool:0,last:null,raf:0,W:0,H:0,sx:0,tx:0,mn:0,mx:0,sy:0,hy:0,ty:0,ymin:50,follow:null,fmode:'',lineY:0,cw:200,drag:null,key:0,msgT:0};
-  Jg.tela('<div class="jg-hud"><span class="jg-vd" id="jg-v" role="img"></span><span class="jg-cb" id="jg-cb" hidden></span><span class="jg-chip" id="jg-n"></span><button type="button" class="jg-chip nv-mu" id="nv-mu" aria-label="Música">♪</button></div>'+
+    espera:0,vel:60,cool:0,last:null,raf:0,W:0,H:0,sx:0,tx:0,mn:0,mx:0,sy:0,hy:0,ty:0,ymin:50,follow:null,fmode:'',lineY:0,cw:200,drag:null,key:0};
+  Jg.tela('<div class="jg-hud arc"><span class="jg-vd" id="jg-v" role="img"></span><span class="jg-chip" id="jg-n"></span><span class="arc-d"><span class="jg-cb" id="jg-cb" hidden></span><button type="button" class="nv-mu" id="nv-mu" aria-label="Música">♪</button></span></div>'+
     '<div class="nv-q" id="nv-q"><p id="nv-e"></p></div>'+
     '<div class="jg-campo nv-arena" id="nv-ar" data-mo-drag>'+
-      '<p class="jg-dica nv-msg" id="jg-m" role="status" aria-live="polite" hidden></p>'+
       '<div class="nv-col" id="nv-col" aria-hidden="true"></div>'+
       '<div class="nv-ship" id="nv-ship" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 4c8 9 11 20 11 30l8 11v8l-10-4H23l-10 4v-8l8-11C21 24 24 13 32 4z" fill="#8C7BFF" stroke="#fff" stroke-opacity=".85" stroke-width="2.5" stroke-linejoin="round"/><circle cx="32" cy="27" r="6" fill="#D4F25A"/><path d="M26 53h12l-6 9z" fill="#FFC857"/></svg></div>'+
       '<div class="jg-cd" id="jg-cd" aria-hidden="true"></div></div>'+
     '<div class="nv-bts"><button type="button" class="nv-btn pg" id="nv-bp" aria-label="Certo: tiro verde no bom"><b>CERTO</b></button><button type="button" class="nv-btn at" id="nv-bt" aria-label="Errado: tiro vermelho no ruim"><b>ERRADO</b></button></div>',true);
   g.ar=document.getElementById('nv-ar'); g.shipEl=document.getElementById('nv-ship');
   Jg.navMede(g); g.sx=g.tx=Jg.navCx(g,0); Jg.navNave(g); Jg.navLiga(g); Jg.navQ(g);
-  Jg.navMsg('Toque na tela para mover a nave. CERTO no bom, ERRADO no ruim.',6);
   Jg.navCont(['3','2','1','Vai'],0); };
 Jg.navMede=function(g){ const ar=g.ar; if(!ar) return; g.W=ar.clientWidth; g.H=ar.clientHeight; const prim=!g.hy; g.hy=Math.max(120,g.H-62); g.lineY=g.hy-6; g.ymin=50; g.sy=g.ty=g.hy;
   g.cols=g.W>=320?(g.lv>=3?3:2):1; g.cw=g.cols===3?Math.round(clamp((g.W-32)/3,96,340)):g.cols===2?Math.round(clamp((g.W-24)/2,140,340)):Math.max(120,g.W-16); g.ar.classList.toggle('peq',g.cw<150); g.mn=30; g.mx=Math.max(30,g.W-30); g.tx=Jg.navCx(g,g.tx); g.sx=clamp(g.sx,g.mn,g.mx);
@@ -470,14 +467,13 @@ Jg.navIdx=function(g,x){ let b=0,d=1e9; for(let k=0;k<g.cols;k++){ const m=Math.
 Jg.navCx=function(g,x){ return Math.round(Jg.navColX(g,Jg.navIdx(g,x))+g.cw/2); };
 Jg.navNave=function(g){ const co=document.getElementById('nv-col'); if(co) co.style.transform='translate3d('+Math.round(g.sx-32)+'px,0,0)';
   if(g.shipEl) g.shipEl.style.transform='translate3d('+Math.round(g.sx-28)+'px,'+Math.round(g.sy)+'px,0)'; };
-Jg.navMsg=function(t,seg,cls){ const m=document.getElementById('jg-m'); if(!m) return; const g=Jg.g; m.className='jg-dica nv-msg'+(cls?' '+cls:''); m.textContent=t||''; m.hidden=!t; if(g) g.msgT=t&&seg?seg:0; };
 Jg.navHud=function(){ const g=Jg.g; if(!g||g.tipo!=='nav') return; const v=document.getElementById('jg-v'), n=document.getElementById('jg-n'), cb=document.getElementById('jg-cb'); if(!v||!n||!cb) return;
   v.innerHTML=[0,1,2].map(k=>Jg.svg('heart',k<g.vidas?'':'x')).join(''); v.setAttribute('aria-label',D.plural(Math.max(0,g.vidas),'vida','vidas')); n.textContent=Jg.posTxt(g,'Pergunta');
   if(g.seq>=2){ cb.hidden=false; cb.innerHTML=Jg.svg('flame')+'Combo x'+g.seq; cb.classList.remove('pop'); void cb.offsetWidth; cb.classList.add('pop'); } else cb.hidden=true; };
 /* pergunta no topo (ainda sem alternativas) */
 Jg.navQ=function(g){ const it=g.fila[g.i]; g.cards.forEach(c=>c.el.remove()); g.cards=[]; g.spawn=[]; g.lastC=null; g.lastCol=[null,null]; g.fase='cd';
   const e=document.getElementById('nv-e'), q=document.getElementById('nv-q'); if(e) e.textContent=it.q; if(q) q.scrollTop=0;
-  const j=Jg.est(); (j.nv=j.nv||{})[it.k]=Date.now(); Jg.navHud(); };
+  const j=Jg.est(); (j.nv=j.nv||{})[it.k]=Date.now(); Jg.navHud(); Jg.navMede(g); Jg.navNave(g); /* a pergunta muda a altura da arena: a nave é reposicionada já na contagem */ };
 Jg.navCont=function(a,i){ const g=Jg.g, e=document.getElementById('jg-cd'); if(!g||g.tipo!=='nav'||!e) return;
   if(i>=a.length){ e.textContent=''; g.last=null; Jg.navMus(true); Jg.navLanca(g,.25); g.raf=requestAnimationFrame(Jg.navLoop); return; }
   e.textContent=a[i]; e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); Jg.som(i<3?'tick':'vai'); Jg._to=Jg.to(()=>Jg.navCont(a,i+1),i<3?700:450); };
@@ -503,7 +499,6 @@ Jg.navCarta=function(g,a,y,col){ if(a.item) return Jg.navItem(g,a);
 Jg.navPos=function(c){ c.el.style.transform='translate3d('+c.x+'px,'+Math.round(c.y)+'px,0)'; };
 /* k='t' ERRADO (tiro vermelho, destrói o ruim); k='p' CERTO (tiro verde, carimba o bom). Ambos saem da nave, na coluna dela, e agem no alvo mais baixo acima. */
 Jg.navTiro=function(k){ const g=Jg.g; if(!g||g.tipo!=='nav'||Jg.pz||g.fase!=='jogo'||g.cool>0||g.bul.length>=4) return; g.cool=.12; k=k==='p'?'p':'t'; Jg.navPew(k);
-  if(g.msgT>0) Jg.navMsg('');
   const el=document.createElement('i'); el.className='nv-b'+(k==='p'?' p':''); g.ar.insertBefore(el,g.shipEl); const b={el:el,k:k,x:g.tx,y:g.sy,py:g.sy}; g.bul.push(b); el.style.transform='translate3d('+Math.round(b.x)+'px,'+Math.round(b.y)+'px,0)'; };
 Jg.navLimpaTiros=function(g){ g.bul.forEach(b=>b.el.remove()); g.bul=[]; g.pend=0; g.follow=null; };
 /* toque na arena: a nave vai para a coluna tocada (os botões CERTO e ERRADO agem nessa coluna) */
@@ -539,7 +534,6 @@ Jg.navAlvo=function(g,x){ let a=null; g.cards.forEach(c=>{ if(!c.out&&c.y<g.sy&&
 Jg.navStep=function(g,dt){
   g.cool=Math.max(0,g.cool-dt);
   const kk=Math.min(1,dt*28); g.sx+=(g.tx-g.sx)*kk; g.sy=g.ty=g.hy; Jg.navNave(g);
-  if(g.msgT>0){ g.msgT-=dt; if(g.msgT<=0) Jg.navMsg(''); }
   if(g.fase!=='jogo'){ Jg.navMira(g); return; }
   if(g.vidas===1&&!g.hOk){ g.hOk=true; g.spawn.push({item:1,k:'vida',good:1,col:Math.floor(Math.random()*g.cols)}); }
   if(g.espera>0) g.espera-=dt; else if(g.spawn.length){ const sp=g.spawn[0], col=sp.item?Math.min(sp.col,g.cols-1):g.nextCol, pc=g.lastCol[col]; const gap=Math.max(90,Math.round(g.sy*.3)); /* mesma coluna: só entra outra depois que a anterior desceu o bastante para a nave passar/atirar */
@@ -560,38 +554,35 @@ Jg.navFecha=function(g){ if(g.fase==='jogo'&&g.gotC&&!g.spawn.length&&!g.cards.s
 /* ---------- resultados ---------- */
 Jg.navAba=function(g){ g.ar.classList.add('ruim'); setTimeout(()=>g.ar.classList.remove('ruim'),700); if(!RM()){ g.ar.classList.remove('sk'); void g.ar.offsetWidth; g.ar.classList.add('sk'); } };
 /* perde vida sem encerrar a pergunta (itens ruins); sem vidas, o jogo acaba */
-Jg.navPerde=function(g,msg,c){ if(g.fase!=='jogo') return; g.vidas--; g.seq=0; if(c){ Jg.navSai(c); Jg.burst(c.el,10); } Jg.som('no'); Jg.navHud(); Jg.navAba(g);
-  if(g.vidas<=0){ g.fase='fb'; Jg.navLimpaTiros(g); g.spawn=[]; Jg.navMsg(msg+' Fim das vidas.',0,'no'); clearTimeout(Jg._to); Jg._to=Jg.to(()=>{ if(Jg.g===g) Jg.navFim(); },1400); return; }
-  Jg.navMsg(msg,2.4,'no'); };
+Jg.navPerde=function(g,c){ if(g.fase!=='jogo') return; g.vidas--; g.seq=0; if(c){ Jg.navSai(c); Jg.burst(c.el,10); } Jg.som('no'); Jg.navHud(); Jg.navAba(g);
+  if(g.vidas<=0){ g.fase='fb'; Jg.navLimpaTiros(g); g.spawn=[]; clearTimeout(Jg._to); Jg._to=Jg.to(()=>{ if(Jg.g===g) Jg.navFim(); },1400); } };
 Jg.navTiroEm=function(g,c,k){ if(g.fase!=='jogo') return;
   if(k==='p'){ /* CERTO */
-    if(c.it){ if(!c.good) return Jg.navPerde(g,'Esse é ruim. Ruim leva o botão ERRADO.',c);
+    if(c.it){ if(!c.good) return Jg.navPerde(g,c);
       Jg.navSai(c); Jg.burst(c.el,12); Jg.som('ok'); g.bn++; if((c.kind==='star'||c.kind==='vida')&&g.vidas<3) g.vidas++; Jg.navHud(); return; }
-    if(c.ok){ c.el.classList.add('ok'); Jg.navSai(c); Jg.burst(c.el,14); Jg.som('ok'); g.gotC=true; if(g.spawn.length||g.cards.some(x=>x!==c&&!x.out)) Jg.navMsg('Certa! Falta limpar o resto.',2,'ok'); return; }
-    if(g.gotC) return Jg.navPerde(g,'Essa é errada. Errada leva o botão ERRADO.',c);
+    if(c.ok){ c.el.classList.add('ok'); Jg.navSai(c); Jg.burst(c.el,14); Jg.som('ok'); g.gotC=true; return; }
+    if(g.gotC) return Jg.navPerde(g,c);
     return Jg.navErra(g,'pegou',c); }
   /* ERRADO */
-  if(c.it){ if(c.good) return Jg.navPerde(g,'Era bom. Bom leva o botão CERTO.',c); Jg.navSai(c); Jg.burst(c.el,8); Jg.som('ok'); g.bn++; return; }
+  if(c.it){ if(c.good) return Jg.navPerde(g,c); Jg.navSai(c); Jg.burst(c.el,8); Jg.som('ok'); g.bn++; return; }
   if(c.ok) return Jg.navErra(g,'tiro',null);
   Jg.navSai(c); Jg.burst(c.el,10); Jg.som('ok'); };
 Jg.navPassou=function(g,c){ if(g.fase!=='jogo') return;
-  if(c.it){ Jg.navSai(c); if(c.good){ g.seq=0; Jg.navHud(); } else Jg.navPerde(g,'Um item ruim chegou. Use ERRADO nos ruins.',null); return; }
-  if(g.gotC) return Jg.navPerde(g,'A errada chegou. Use ERRADO nas erradas.',c);
+  if(c.it){ Jg.navSai(c); if(c.good){ g.seq=0; Jg.navHud(); } else Jg.navPerde(g,null); return; }
+  if(g.gotC) return Jg.navPerde(g,c);
   Jg.navErra(g,c.ok?'passou':'chegou',null); };
 Jg.navVence=function(g,c){ if(g.fase!=='jogo') return; g.fase='fb'; g.ac++; g.seq++; g.mseq=Math.max(g.mseq,g.seq); Jg.navLimpaTiros(g); g.spawn=[];
   g.cards.forEach(x=>{ if(x!==c) Jg.navSai(x); }); g.cards=c?[c]:[]; if(c){ c.el.classList.add('ok'); Jg.burst(c.el,14); }
-  Jg.som('ok'); Jg.navHud(); Jg.navMsg('Certo!'+(g.seq>=2?' Combo x'+g.seq:''),1.1,'ok');
+  Jg.som('ok'); Jg.navHud();
   clearTimeout(Jg._to); Jg._to=Jg.to(()=>{ if(Jg.g!==g) return; Jg.navProx(g); },950); };
-Jg.navErra=function(g,motivo,hit){ if(g.fase!=='jogo') return; g.fase='fb'; const it=g.fila[g.i]; g.vidas--; g.seq=0; if(g.err.indexOf(it)<0) g.err.push(it);
+Jg.navErra=function(g,motivo,hit){ /* o erro aparece pela cor, pelo som e pela certa em verde */ if(g.fase!=='jogo') return; g.fase='fb'; const it=g.fila[g.i]; g.vidas--; g.seq=0; if(g.err.indexOf(it)<0) g.err.push(it);
   Jg.navLimpaTiros(g); g.spawn=[]; let cert=g.cards.find(c=>!c.it&&c.ok&&!c.out);
   if(!cert) cert=Jg.navCarta(g,{t:it.c,ok:1},Math.round(g.lineY*.4));
   cert.y=clamp(cert.y,8,Math.max(8,g.lineY-cert.h-8)); Jg.navPos(cert); cert.el.classList.add('cert');
   g.cards.forEach(x=>{ if(x!==cert&&x!==hit) Jg.navSai(x); }); g.cards=[cert].concat(hit?[hit]:[]); if(hit) hit.el.classList.add('mal');
   Jg.som('no'); Jg.navHud(); Jg.navAba(g);
-  const M={tiro:'Essa era a certa: use CERTO nela. ',pegou:'Essa é a errada: use ERRADO nela. ',passou:'A certa passou. ',chegou:'A errada chegou: use ERRADO nelas. '};
-  Jg.navMsg((M[motivo]||'')+'A certa está em verde.'+(g.vidas<=0?' Fim das vidas.':''),0,'no');
   clearTimeout(Jg._to); Jg._to=Jg.to(()=>{ if(Jg.g!==g) return; if(g.vidas<=0) return Jg.navFim(); Jg.navProx(g); },Math.min(5200,2600+it.c.length*22)); };
-Jg.navProx=function(g){ if(g.i+1>=g.fila.length) return Jg.navFim(); g.i++; Jg.navQ(g); const lv=Jg.navLv(g,g.i), novo=lv>Jg.navLv(g,g.i-1); if(novo){ Jg.navMsg(NVM[lv],3.5); Jg.navNivel(g,lv); } else Jg.navLanca(g,.9); };
+Jg.navProx=function(g){ if(g.i+1>=g.fila.length) return Jg.navFim(); g.i++; Jg.navQ(g); const lv=Jg.navLv(g,g.i), novo=lv>Jg.navLv(g,g.i-1); if(novo){ Jg.navNivel(g,lv); } else Jg.navLanca(g,.9); };
 Jg.navNivel=function(g,lv){ const e=document.getElementById('jg-cd'); if(!e) return Jg.navLanca(g,.9); e.textContent='Nível '+lv; e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); Jg.som('vai'); Jg._to=Jg.to(()=>{ if(Jg.g!==g) return; e.textContent=''; Jg.navLanca(g,.25); },1200); };
 Jg.navFim=function(){ const g=Jg.g; if(!g||g.tipo!=='nav') return; cancelAnimationFrame(g.raf); if(g.mu){ clearInterval(g.mu.iv); g.mu=null; } if(g.off) g.off(); if(g.ro) try{ g.ro.disconnect(); }catch(e){}
   const n=g.fila.length, xp=g.ac*3+Math.min(10,g.mseq)+Math.min(10,g.bn)+(g.vidas>0?10:0), pct=g.ac/n, est=g.vidas>0&&pct>=.85?3:pct>=.6?2:1, rec=Jg.grava(g.s.id,g.ac,false,xp); Jg.g=null;
@@ -642,8 +633,6 @@ const RM=()=>{ try{ return window.matchMedia('(prefers-reduced-motion: reduce)')
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const RODADA=20;
 const CHC=[['#8C7BFF','rgba(140,123,255,.24)'],['#FFC857','rgba(255,200,87,.22)'],['#5BE3F0','rgba(91,227,240,.22)']];
-const CHM={2:'Nível 2: mais rápido, até duas ao mesmo tempo.',3:'Nível 3: ainda mais rápido.',4:'Nível 4: até três ao mesmo tempo.'};
-const DICA='Arraste cada termo para a caixa certa antes de tocar o chão.';
 const NQ='Quadro das escolas e abordagens da plataforma (conteudo-extra.js). Não vem das questões: em caso de dúvida, confira na fonte.';
 const NF='Fichas de estudo da plataforma (conteudo-extra.js). Não vem das questões: em caso de dúvida, confira na fonte.';
 const NL='Linhas de resumo dos blocos do Treino de Lei (leis.js). Confira no texto da lei.';
@@ -839,20 +828,20 @@ Jg.chIni=function(s){ const R=Jg.chRod(s);
   if(!R){ Jg.tela('<p class="jg-dica">Ainda não há termos suficientes neste tema.</p>'); return; }
   try{ if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); }catch(e){}
   const g=Jg.g={tipo:'chu',s:s,fila:R.fila,bx:R.bx,i:0,res:0,vidas:3,ac:0,seq:0,mseq:0,err:[],lv:1,antes:Jg.nivel(),fase:'cd',cards:[],espera:0,last:null,raf:0,W:0,H:0,floor:0,cw:160,lanes:2,drag:null,msgT:0};
-  Jg.tela('<div class="jg-hud"><span class="jg-vd" id="jg-v" role="img"></span><span class="jg-cb" id="jg-cb" hidden></span><span class="jg-chip" id="jg-n"></span></div>'+
-    '<div class="nv-q ch-q" id="nv-q"><p id="nv-e"></p></div>'+
+  Jg.tela('<div class="jg-hud arc"><span class="jg-vd" id="jg-v" role="img"></span><span class="jg-chip" id="jg-n"></span><span class="arc-d"><span class="jg-cb" id="jg-cb" hidden></span></span></div>'+
     '<div class="jg-campo nv-arena ch-arena" id="ch-ar" data-mo-drag>'+
+      '<div class="nv-q ch-q" id="nv-q" role="status" aria-live="polite" hidden><p id="nv-e"></p></div>'+
       '<div class="ch-boxes" id="ch-bx">'+g.bx.map((b,j)=>'<div class="ch-box" data-b="'+j+'" style="--c:'+CHC[j][0]+';--cb:'+CHC[j][1]+'"><b>'+E(b.n)+'</b></div>').join('')+'</div>'+
       '<div class="jg-cd" id="jg-cd" aria-hidden="true"></div></div>',true);
   g.ar=document.getElementById('ch-ar'); g.bxEls=[].slice.call(g.ar.querySelectorAll('.ch-box'));
-  Jg.chMede(g); Jg.chHud(); Jg.chLiga(g); Jg.chMsg(DICA); Jg.chCont(['3','2','1','Vai'],0); };
+  Jg.chMede(g); Jg.chHud(); Jg.chLiga(g); Jg.chCont(['3','2','1','Vai'],0); };
 Jg.chMede=function(g){ const ar=g.ar; if(!ar) return; g.W=ar.clientWidth; g.H=ar.clientHeight; const bx=document.getElementById('ch-bx');
   g.floor=Math.max(120,(bx?bx.offsetTop:g.H-80)-4); g.lanes=g.W>=600?3:2; g.cw=Math.round(clamp((g.W-8*(g.lanes+1))/g.lanes,120,210)); ar.classList.toggle('peq',g.W<360); };
 Jg.chHud=function(){ const g=Jg.g; if(!g||g.tipo!=='chu') return; const v=document.getElementById('jg-v'), n=document.getElementById('jg-n'), cb=document.getElementById('jg-cb'); if(!v||!n||!cb) return;
   v.innerHTML=[0,1,2].map(k=>Jg.svg('heart',k<g.vidas?'':'x')).join(''); v.setAttribute('aria-label',D.plural(Math.max(0,g.vidas),'vida','vidas')); n.textContent='Termos '+g.res+' de '+g.fila.length;
   if(g.seq>=2){ cb.hidden=false; cb.innerHTML=Jg.svg('flame')+'Combo x'+g.seq; cb.classList.remove('pop'); void cb.offsetWidth; cb.classList.add('pop'); } else cb.hidden=true; };
-/* aviso na faixa do topo (não cobre os termos que caem) */
-Jg.chMsg=function(t,cls,seg){ const q=document.getElementById('nv-q'), e=document.getElementById('nv-e'); if(!q||!e) return; const g=Jg.g; e.textContent=t||DICA; q.className='nv-q ch-q'+(cls?' '+cls:''); if(g) g.msgT=seg||0; };
+/* só a correção de um erro aparece, por poucos segundos, sobre o topo da arena */
+Jg.chMsg=function(t,cls,seg){ const q=document.getElementById('nv-q'), e=document.getElementById('nv-e'); if(!q||!e) return; const g=Jg.g; e.textContent=t||''; q.hidden=!t; q.className='nv-q ch-q'+(cls?' '+cls:''); if(g) g.msgT=seg||0; };
 Jg.chCont=function(a,i){ const g=Jg.g, e=document.getElementById('jg-cd'); if(!g||g.tipo!=='chu'||!e) return;
   if(i>=a.length){ e.textContent=''; g.last=null; g.fase='jogo'; g.espera=.3; g.raf=requestAnimationFrame(Jg.chLoop); return; }
   e.textContent=a[i]; e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); Jg.som(i<3?'tick':'vai'); Jg._to=Jg.to(()=>Jg.chCont(a,i+1),i<3?700:450); };
@@ -865,7 +854,7 @@ Jg.chNasce=function(g){ const it=g.fila[g.i], livres=[];
   const el=document.createElement('div'); el.className='ch-t'; el.setAttribute('aria-hidden','true'); el.textContent=it.t; el.style.width=g.cw+'px'; g.ar.appendChild(el);
   const T=Math.max(5.5,11-.28*g.i)*(RM()?1.25:1), c={el:el,it:it,x:livres[Math.floor(Math.random()*livres.length)],y:0,w:g.cw,h:el.offsetHeight,out:false,held:false,v:(g.floor+40)/T};
   c.y=-c.h; g.cards.push(c); Jg.chPos(c);
-  if(g.i>0&&g.i%5===0){ const lv=Math.min(4,Math.floor(g.i/5)+1); g.lv=lv; if(CHM[lv]) Jg.chMsg(CHM[lv],'',3.5); }
+  if(g.i>0&&g.i%5===0) g.lv=Math.min(4,Math.floor(g.i/5)+1);
   g.i++; g.espera=.7; return true; };
 Jg.chLoop=function(ts){ const g=Jg.g; if(!g||g.tipo!=='chu') return;
   if(Jg.pz||document.hidden){ g.last=null; g.raf=requestAnimationFrame(Jg.chLoop); return; }
@@ -886,13 +875,13 @@ Jg.chSolta=function(g,e){ const d=g.drag; if(!d) return; const c=d.c, b=Jg.pz?-1
   if(b===c.it.b) return Jg.chAcerta(g,c,b); Jg.chErra(g,c,b,'solto'); };
 Jg.chAcerta=function(g,c,b){ c.out=true; g.res++; g.ac++; g.seq++; g.mseq=Math.max(g.mseq,g.seq); const be=g.bxEls[b];
   be.classList.add('ok'); setTimeout(()=>be.classList.remove('ok'),450); c.el.classList.add('sai'); setTimeout(()=>c.el.remove(),230); Jg.burst(be,12); Jg.som('ok'); Jg.chHud();
-  Jg.chMsg('Certo!'+(g.seq>=2?' Combo x'+g.seq:''),'ok',1.1); Jg.chFecha(g); };
+  Jg.chFecha(g); };
 /* errou a caixa ou o termo chegou ao chão: perde vida, vira item de revisão e a caixa certa acende */
 Jg.chErra=function(g,c,b,motivo){ if(g.fase!=='jogo') return; c.out=true; g.res++; g.vidas--; g.seq=0; const certo=c.it.b, nome=g.bx[certo].n;
   if(!g.err.some(x=>x.t===c.it.t)) g.err.push({t:c.it.t,b:nome});
   const ce=g.bxEls[certo], me=b>=0?g.bxEls[b]:null; ce.classList.add('ok'); if(me&&me!==ce) me.classList.add('mal'); setTimeout(()=>{ ce.classList.remove('ok'); if(me) me.classList.remove('mal'); },1800);
   c.el.classList.add('sai'); setTimeout(()=>c.el.remove(),230); Jg.som('no'); Jg.chHud(); Jg.navAba(g);
-  Jg.chMsg((motivo==='chao'?'Chegou ao chão. ':'Caixa errada. ')+c.it.t+' é de '+nome+'.'+(g.vidas<=0?' Fim das vidas.':''),'no',3.2);
+  Jg.chMsg(c.it.t+' é de '+nome+'.','no',3.2);
   if(g.vidas<=0){ g.fase='fb'; g.drag=null; clearTimeout(Jg._to); Jg._to=Jg.to(()=>{ if(Jg.g===g) Jg.chFim(); },1500); return; }
   Jg.chFecha(g); };
 Jg.chChao=function(g,c){ if(c.out) return; Jg.chErra(g,c,-1,'chao'); };
@@ -946,18 +935,19 @@ Jg.NOME.cor='Corredor de leis'; Jg.GI.cor=Jg.GI.nav; Jg.IC['g_cor']=Jg.IC.g_chu;
 { const I=Jg._INI0; Jg._INI0=function(t,s){ if(t!=='cor') return I.apply(this,arguments); carrega().then(()=>ini(s)).catch(()=>UI.toast('Não consegui carregar as leis. Confira a conexão.')); }; }
 function ini(s){ if(!$('jg-b')) return; const fila=frases(s.f); if(fila.length<6){ Jg.tela('<p class="jg-dica">Poucas frases neste tema.</p>'); return; }
   const g=Jg.g={tipo:'cor',s:s,fila:fila,i:0,vidas:3,ac:0,seq:0,mseq:0,err:[],antes:Jg.nivel(),fase:'cd',pista:1,y:0,alvo:0,espera:0,last:null,raf:0};
-  Jg.tela('<div class="jg-hud"><span class="jg-vd" id="jg-v" role="img"></span><span class="jg-cb" id="jg-cb" hidden></span><span class="jg-chip" id="jg-n"></span></div><div class="co-q"><small id="co-l"></small><p id="co-t"></p></div><div class="jg-campo co-ar" id="co-ar" data-mo-drag><div class="co-g" id="co-g" hidden>§</div><div class="co-p" id="co-p"></div><p class="co-m" id="jg-m" role="status" hidden></p><div class="jg-cd" id="jg-cd"></div></div>',true);
+  Jg.tela('<div class="jg-hud arc"><span class="jg-vd" id="jg-v" role="img"></span><span class="jg-chip" id="jg-n"></span><span class="arc-d"><span class="jg-cb" id="jg-cb" hidden></span></span></div><div class="co-q"><small id="co-l"></small><p id="co-t"></p></div><div class="jg-campo co-ar" id="co-ar" data-mo-drag><div class="co-g" id="co-g" hidden>§</div><div class="co-p" id="co-p"><img id="co-pi" src="m-aqua.webp" alt=""></div><p class="co-m" id="jg-m" role="status" hidden></p><div class="jg-cd" id="jg-cd"></div></div>',true);
   liga(g); hud(g); vai(g); conta(g,['3','2','1','Vai'],0); }
 function conta(g,a,i){ const e=$('jg-cd'); if(Jg.g!==g||!e) return; if(i>=a.length){ e.textContent=''; prox(g); g.raf=requestAnimationFrame(loop); return; } e.textContent=a[i]; e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); Jg.som(i<3?'tick':'vai'); Jg.to(()=>conta(g,a,i+1),600); }
 function hud(g){ $('jg-v').innerHTML=[0,1,2].map(k=>Jg.svg('heart',k<g.vidas?'':'x')).join(''); $('jg-v').setAttribute('aria-label',g.vidas+' vidas'); $('jg-n').textContent=(g.i+1)+' de '+g.fila.length; const c=$('jg-cb'); c.hidden=g.seq<2; c.textContent='Combo x'+g.seq; }
 function vai(g){ $('co-p').style.left=(g.pista*100/3)+'%'; }
-function prox(g){ const it=g.fila[g.i], calmo=matchMedia('(prefers-reduced-motion: reduce)').matches; $('co-l').textContent=it.lei; $('co-t').textContent=it.t; $('jg-m').hidden=true; g.alvo=Math.floor(Math.random()*3); g.y=0; g.dur=Math.max(3.5,2.5+it.t.length/18-g.i*.12)*(calmo?1.3:1); const e=$('co-g'); e.hidden=false; e.style.left=(g.alvo*100/3)+'%'; e.style.top='0px'; g.fase='jogo'; hud(g); }
+function prox(g){ const it=g.fila[g.i], calmo=matchMedia('(prefers-reduced-motion: reduce)').matches; $('co-l').textContent=it.lei; $('co-t').textContent=it.t; $('jg-m').hidden=true; $('co-pi').src='m-aqua.webp'; g.alvo=Math.floor(Math.random()*3); g.y=0; g.dur=Math.max(3.5,2.5+it.t.length/18-g.i*.12)*(calmo?1.3:1); const e=$('co-g'); e.hidden=false; e.style.left=(g.alvo*100/3)+'%'; e.style.top='0px'; g.fase='jogo'; hud(g); }
 function loop(ts){ const g=Jg.g; if(!g||g.tipo!=='cor'||!$('co-ar')) return; g.raf=requestAnimationFrame(loop); if(Jg.pz||document.hidden){ g.last=null; return; }
   const dt=g.last==null?0:Math.min(.05,(ts-g.last)/1000); g.last=ts; if(g.fase!=='jogo') return;
   const e=$('co-g'), fim=$('co-ar').clientHeight-100; g.y+=dt/g.dur; e.style.top=Math.round(g.y*fim)+'px'; if(g.y>=1) julga(g); }
 function julga(g){ const it=g.fila[g.i], pegou=g.pista===g.alvo, ok=pegou===!!it.v, ar=$('co-ar'), m=$('jg-m'); g.fase='fb'; $('co-g').hidden=true;
   if(ok){ g.ac++; g.seq++; g.mseq=Math.max(g.mseq,g.seq); Jg.som('ok'); } else { g.vidas--; g.seq=0; g.err.push(it); Jg.som('no'); ar.classList.add('ruim'); setTimeout(()=>ar.classList.remove('ruim'),600); }
-  m.textContent=(ok?'Certo! ':'Errou. ')+(it.v?'Era verdadeira.':'Era falsa. '+it.er); m.hidden=false; hud(g);
+  $('co-pi').src='m-aqua-'+(ok?'feliz':'triste')+'.webp';
+  m.textContent=it.v?'Era verdadeira.':'Era falsa. '+it.er; m.className='co-m '+(ok?'ok':'no'); m.hidden=ok&&!!it.v; if(ok){ ar.classList.add('bom'); setTimeout(()=>ar.classList.remove('bom'),600); } hud(g);
   Jg.to(()=>{ if(Jg.g!==g) return; if(g.vidas<=0||g.i+1>=g.fila.length) return fimJogo(g); g.i++; prox(g); },ok&&it.v?1100:3200); }
 function fimJogo(g){ cancelAnimationFrame(g.raf); g.off(); const p=g.ac/g.fila.length, xp=g.ac*3+Math.min(10,g.mseq)+(g.vidas>0?10:0), est=g.vidas>0&&p>=.85?3:p>=.6?2:1, rec=Jg.grava(g.s.id,g.ac,false,xp); Jg.g=null;
   Jg.fimTela({titulo:g.vidas>0?'Fim do corredor':'Fim das vidas',est:est,xp:xp,rec:rec,antes:g.antes,de:'cor:'+g.s.id,nota:g.s.nota,reverT:g.err.length?'Para rever':'',stats:[['acertos',g.ac],['erros',g.err.length],['maior combo','x'+g.mseq]],
