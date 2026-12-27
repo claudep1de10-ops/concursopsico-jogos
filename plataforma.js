@@ -359,19 +359,21 @@ M .jg-mm .jg-ci{position:absolute;inset:0;display:block;transform-style:preserve
 M .jg-mm .jg-c.on .jg-ci,M .jg-mm .jg-c.ok .jg-ci{transform:rotateY(180deg)}
 M .jg-mm .jg-f,M .jg-mm .jg-v{position:absolute;inset:0;box-sizing:border-box;margin:0;border-radius:var(--r2);backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
 /* verso: termo em lilás, definição em verde-azulado */
-M .jg-mm .jg-f{display:block;border:0;background:url(verso-t.webp) center/100% 100% no-repeat}
-M .jg-mm .d .jg-f{display:block;border:0;background:url(verso-d.webp) center/100% 100% no-repeat}
+M .jg-mm .jg-f{display:block;border:0;background:url(verso-t.webp) center/100% 100% no-repeat;border-radius:7.5% / 5.2%;box-shadow:none}
+M .jg-mm .d .jg-f{display:block;border:0;background:url(verso-d.webp) center/100% 100% no-repeat;border-radius:7.5% / 5.2%;box-shadow:none}
 /* frente */
-M .jg-mm .jg-v{transform:rotateY(180deg);display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:17px 6px;border:4px solid #fff;background:#FFFCF4;color:#140D3F;box-shadow:inset 0 0 0 1.5px #8C7BFF,var(--sh);font-size:14px;font-size:clamp(13px,12.5cqw,21px);font-weight:700;line-height:1.25;text-align:center;overflow-wrap:normal}
+M .jg-mm .jg-v{transform:rotateY(180deg);display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:17px 6px;border:4px solid #fff;background:#F1E4FB;color:#140D3F;box-shadow:inset 0 0 0 1.5px #8C7BFF,var(--sh);font-size:14px;font-size:clamp(13px,12.5cqw,21px);font-weight:700;line-height:1.25;text-align:center;overflow-wrap:normal}
 M .jg-mm .jg-v.lg{font-size:12px;font-size:clamp(12px,10.5cqw,17px);font-weight:600}
-M .jg-mm .d .jg-v{box-shadow:inset 0 0 0 1.5px #1F9BB0,var(--sh)}
+M .jg-mm .d .jg-v{background:#DFF5F7;box-shadow:inset 0 0 0 1.5px #1F9BB0,var(--sh)}
 M .jg-mm .jg-c{aspect-ratio:auto}
 M #jg-m.jg-dica:empty{visibility:hidden}
 @container (max-width:100px){.ar-mem .jg-mm .jg-v{padding-left:3px;padding-right:3px}}
 M .jg-mm .jg-v::before,M .jg-mm .jg-v::after{content:none}
 /* estados: só mudam as cores; o tamanho e o recuo do texto são sempre iguais */
 M .jg-mm .jg-c.on .jg-v{border-color:var(--lime);box-shadow:inset 0 0 0 2px var(--lime),var(--sh)}
-M .jg-mm .jg-c.mal .jg-v{border-color:var(--bad);background:#FFF0F2;box-shadow:inset 0 0 0 2px var(--bad),var(--sh)}
+M .jg-mm .jg-c.mal .jg-v{border-color:var(--bad);box-shadow:inset 0 0 0 2px var(--bad),var(--sh)}
+M .jg-mm .jg-c.mal .jg-v::after{content:none}
+M .jg-mm .jg-c.mal .jg-v{padding-top:17px}
 M .jg-mm .jg-c.ok{cursor:default}
 M .jg-mm .jg-c.ok .jg-v{border-color:var(--lime);background:#1B2A3A;color:#EFFFD0;box-shadow:none}
 M .jg-mm .jg-c.ok .jg-v::after{content:"✓ " attr(data-n);position:absolute;right:5px;top:3px;color:var(--lime);font-size:10px;font-weight:800;line-height:12px;white-space:nowrap}
