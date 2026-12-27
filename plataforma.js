@@ -584,3 +584,8 @@ B:has(>.jg-cp)>.jg-rv{display:grid!important;grid-template-columns:repeat(2,minm
 B:has(>.jg-cp)>.jg-rv>*{margin:0;padding-top:4px;padding-bottom:4px}
 @media(orientation:portrait){B:has(>.jg-cp)>.jg-rv{grid-template-columns:repeat(3,minmax(0,1fr))}}`.replace(/(^|[\n{},])B(?=[\s:>])/g,'$1'+B);
 document.head.appendChild(st); }
+
+/* tela inicial com a mesma largura e o mesmo começo em todos os jogos, qualquer que seja o tamanho do texto */
+{ const st=document.createElement('style');
+st.textContent='html body #jogo.ar-mem #jg-b .mm-start{box-sizing:border-box;width:100%;margin-left:auto;margin-right:auto;align-content:start;padding-top:8px}';
+document.head.appendChild(st); }
